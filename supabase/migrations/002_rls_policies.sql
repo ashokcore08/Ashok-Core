@@ -270,3 +270,30 @@ CREATE POLICY "Only admin can delete job storage"
     bucket_id IN ('job-notifications', 'job-thumbnails')
     AND public.is_admin()
   );
+
+-- ----------------------------------------------------------------------------
+-- 8. Explicit Table & Function Privileges (enforced by RLS above)
+-- ----------------------------------------------------------------------------
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+GRANT SELECT ON public.admin_users TO authenticated;
+
+GRANT SELECT ON public.job_categories TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.job_categories TO authenticated;
+
+GRANT SELECT ON public.jobs TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.jobs TO authenticated;
+
+GRANT SELECT ON public.announcements TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.announcements TO authenticated;
+
+GRANT INSERT ON public.job_clicks TO anon;
+GRANT SELECT, INSERT, DELETE ON public.job_clicks TO authenticated;
+
+GRANT INSERT ON public.page_views TO anon;
+GRANT SELECT, INSERT, DELETE ON public.page_views TO authenticated;
+
+GRANT EXECUTE ON FUNCTION public.get_public_stats() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.is_job_expired(date) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.current_ist_date() TO anon, authenticated;
