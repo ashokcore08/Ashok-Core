@@ -15,11 +15,11 @@ import {
   FileText,
   GraduationCap,
   IndianRupee,
-  Instagram,
   MapPin,
   ShieldCheck,
   Users,
 } from 'lucide-react';
+import { InstagramIcon } from '@/components/common/InstagramIcon';
 import { SeoHead } from '@/components/common/SeoHead';
 import { JobCard } from '@/components/jobs/JobCard';
 import { SITE_CONFIG, SITE_NAME } from '@/constants/categories';
@@ -518,9 +518,9 @@ export function JobDetailsPage() {
                 href={SITE_CONFIG.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-4 text-xs font-bold text-white transition hover:bg-navy-800"
+                className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] px-4 text-xs font-bold text-white shadow-sm transition hover:brightness-105"
               >
-                <Instagram className="h-4 w-4 text-emerald-400" />
+                <InstagramIcon variant="mono" className="h-4 w-4 text-white" />
                 Follow {SITE_CONFIG.instagramHandle}
               </a>
             </div>

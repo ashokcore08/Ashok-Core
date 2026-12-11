@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Instagram, Lock, Mail, Send, ShieldCheck } from 'lucide-react';
+import { Lock, Mail, Send, ShieldCheck } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
+import { InstagramIcon } from '@/components/common/InstagramIcon';
 import { SITE_CONFIG, SITE_NAME, SITE_TAGLINE } from '@/constants/categories';
 
 export function Footer() {
@@ -19,9 +20,9 @@ export function Footer() {
                 href={SITE_CONFIG.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-royal-600"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105"
               >
-                <Instagram className="h-4 w-4 text-emerald-400" />
+                <InstagramIcon variant="mono" className="h-4 w-4 text-white" />
                 Instagram Profile
               </a>
               <a

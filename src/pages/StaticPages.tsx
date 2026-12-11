@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Instagram, Mail, Send, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Mail, Send, ShieldCheck } from 'lucide-react';
+import { InstagramIcon } from '@/components/common/InstagramIcon';
 import { SeoHead } from '@/components/common/SeoHead';
 import { SITE_CONFIG, SITE_NAME } from '@/constants/categories';
 
@@ -87,9 +88,9 @@ export function ContactPage() {
           href={SITE_CONFIG.instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-surface-50 p-4 hover:border-royal-300"
+          className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-surface-50 p-4 hover:border-pink-300"
         >
-          <Instagram className="h-5 w-5 text-royal-600" />
+          <InstagramIcon className="h-5 w-5" />
           <span className="font-bold text-navy-900">Instagram</span>
           <span className="text-xs text-slate-600">{SITE_CONFIG.instagramHandle}</span>
         </a>

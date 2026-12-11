@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Lock, Menu, Search, X, Instagram } from 'lucide-react';
+import { Lock, Menu, Search, X } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
+import { InstagramIcon } from '@/components/common/InstagramIcon';
 import { SITE_CONFIG } from '@/constants/categories';
 
 const NAV_LINKS = [
@@ -68,9 +69,9 @@ export function Navbar() {
             href={SITE_CONFIG.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-1.5 rounded-xl bg-navy-900 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-navy-800 sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 sm:inline-flex"
           >
-            <Instagram className="h-3.5 w-3.5 text-emerald-400" />
+            <InstagramIcon variant="mono" className="h-3.5 w-3.5 text-white" />
             Follow
           </a>
 
@@ -172,9 +173,9 @@ export function Navbar() {
                   href={SITE_CONFIG.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-navy-900 px-4 text-sm font-bold text-white"
+                  className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] px-4 text-sm font-bold text-white shadow-sm"
                 >
-                  <Instagram className="h-4 w-4 text-emerald-400" />
+                  <InstagramIcon variant="mono" className="h-4 w-4 text-white" />
                   Follow {SITE_CONFIG.instagramHandle}
                 </a>
                 <Link

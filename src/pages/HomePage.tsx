@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   Compass,
   Flame,
-  Instagram,
   Landmark,
   Megaphone,
   Search,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react';
 import { AnimatedCounter } from '@/components/common/AnimatedCounter';
 import { CategoryIcon } from '@/components/common/CategoryIcon';
+import { InstagramIcon } from '@/components/common/InstagramIcon';
 import { JobGridSkeleton } from '@/components/common/LoadingSkeletons';
 import { SeoHead } from '@/components/common/SeoHead';
 import { JobCard } from '@/components/jobs/JobCard';
@@ -549,8 +549,8 @@ export function HomePage() {
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-royal-800 p-6 text-white shadow-card-hover sm:p-10">
           <div className="relative z-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-emerald-300">
-                <Instagram className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-pink-200">
+                <InstagramIcon className="h-4 w-4" />
                 Instagram Community
               </span>
               <h2 className="mt-3 text-2xl font-extrabold sm:text-3xl">
@@ -565,9 +565,11 @@ export function HomePage() {
               href={SITE_CONFIG.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[48px] shrink-0 items-center gap-2.5 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-navy-900 shadow-lg transition hover:bg-emerald-50"
+              className="inline-flex min-h-[48px] shrink-0 items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] px-6 py-3 text-sm font-extrabold text-white shadow-lg transition hover:brightness-105"
             >
-              <Instagram className="h-5 w-5 text-royal-600" />
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white p-0.5">
+                <InstagramIcon className="h-5 w-5" />
+              </span>
               Follow on Instagram
             </a>
           </div>
