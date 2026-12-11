@@ -116,4 +116,25 @@ describe('Admin Quick Edit Link UI -> Public Job Details Reflection', () => {
     });
     expect(publicApplyLink).toHaveAttribute('href', 'https://example.com/apply-new-live');
   });
+
+  it('allows admin to delete a job from AdminJobsListPage with confirmation', async () => {
+    const jobsSvc = await import('@/services/jobsService');
+    render(
+      <ToastProvider>
+        <MemoryRouter initialEntries={['/admin/jobs']}>
+          <AdminJobsListPage />
+        </MemoryRouter>
+      </ToastProvider>
+    );
+
+    const deleteBtn = await screen.findByRole('button', { name: /Delete Cloud Engineer/i });
+    fireEvent.click(deleteBtn);
+
+    const confirmBtn = await screen.findByRole('button', { name: /Delete Permanently/i });
+    fireEvent.click(confirmBtn);
+
+    await waitFor(() => {
+      expect(jobsSvc.deleteJob).toHaveBeenCalledWith('job-101');
+    });
+  });
 });

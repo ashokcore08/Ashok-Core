@@ -46,6 +46,13 @@ export function AdminJobsListPage() {
 
   // Delete confirmation modal
   const [deleteTarget, setDeleteTarget] = useState<Job | null>(null);
+  const [confirmDeleteExpiredOpen, setConfirmDeleteExpiredOpen] = useState(false);
+  const [deletingExpired, setDeletingExpired] = useState(false);
+
+  const expiredJobs = useMemo(
+    () => jobs.filter((job) => isJobExpired(job.last_date)),
+    [jobs]
+  );
 
   async function loadJobs() {
     setLoading(true);
@@ -231,22 +238,53 @@ export function AdminJobsListPage() {
     }
   }
 
+  async function confirmDeleteAllExpired() {
+    if (expiredJobs.length === 0) return;
+    setDeletingExpired(true);
+    try {
+      await Promise.all(expiredJobs.map((j) => deleteJob(j.id)));
+      const deletedIds = new Set(expiredJobs.map((j) => j.id));
+      setJobs((prev) => prev.filter((j) => !deletedIds.has(j.id)));
+      showToast(`Deleted ${expiredJobs.length} expired job(s)`);
+      setConfirmDeleteExpiredOpen(false);
+    } catch (err) {
+      showToast('Failed to delete all expired jobs', {
+        description: err instanceof Error ? err.message : undefined,
+        variant: 'error',
+      });
+    } finally {
+      setDeletingExpired(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-extrabold text-navy-900">Manage Job Notifications</h1>
           <p className="text-sm text-slate-600">
-            Search, quick-edit apply links, extend deadlines, or publish notifications from any device.
+            Search, quick-edit apply links, extend deadlines, or delete expired notifications from any device.
           </p>
         </div>
-        <Link
-          to="/admin/jobs/new"
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-royal-600 px-5 text-sm font-bold text-white shadow-sm hover:bg-royal-700"
-        >
-          <PlusCircle className="h-4 w-4" />
-          Add New Job
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {expiredJobs.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteExpiredOpen(true)}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 text-sm font-bold text-red-700 hover:bg-red-100"
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete All Expired ({expiredJobs.length})
+            </button>
+          )}
+          <Link
+            to="/admin/jobs/new"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-royal-600 px-5 text-sm font-bold text-white shadow-sm hover:bg-royal-700"
+          >
+            <PlusCircle className="h-4 w-4" />
+            Add New Job
+          </Link>
+        </div>
       </div>
 
       {/* Filters */}
@@ -449,10 +487,11 @@ export function AdminJobsListPage() {
                       type="button"
                       disabled={disabled}
                       onClick={() => setDeleteTarget(job)}
-                      aria-label="Delete job"
-                      className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-red-200 bg-red-50 px-2.5 text-red-700 hover:bg-red-100"
+                      aria-label={`Delete ${job.title}`}
+                      className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 text-xs font-bold text-red-700 hover:bg-red-100"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
+                      Delete
                     </button>
                   </div>
                 </div>
@@ -596,6 +635,51 @@ export function AdminJobsListPage() {
                   className="min-h-[40px] rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700"
                 >
                   Delete Permanently
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Bulk Delete Expired Confirmation Modal */}
+      <AnimatePresence>
+        {confirmDeleteExpiredOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.96, y: 12 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.96, y: 12 }}
+              className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl"
+            >
+              <h2 className="text-lg font-extrabold text-navy-900">
+                Delete All Expired Jobs?
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                This will permanently remove all <strong>{expiredJobs.length}</strong> job(s) whose
+                application deadline has ended. This action cannot be undone.
+              </p>
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={deletingExpired}
+                  onClick={() => setConfirmDeleteExpiredOpen(false)}
+                  className="min-h-[40px] rounded-xl border border-slate-200 px-4 text-xs font-bold text-slate-700"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={deletingExpired}
+                  onClick={confirmDeleteAllExpired}
+                  className="min-h-[40px] rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-60"
+                >
+                  {deletingExpired ? 'Deleting...' : `Delete ${expiredJobs.length} Expired`}
                 </button>
               </div>
             </motion.div>

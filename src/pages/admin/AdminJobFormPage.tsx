@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, FileUp, ImagePlus, Save, Send } from 'lucide-react';
+import { ArrowLeft, FileUp, ImagePlus, Save, Send, Trash2 } from 'lucide-react';
 import { DEFAULT_CATEGORIES, JOB_TYPES } from '@/constants/categories';
 import { useToast } from '@/contexts/ToastContext';
 import {
   createJob,
+  deleteJob,
   fetchAdminJobById,
   updateJob,
 } from '@/services/jobsService';
@@ -52,6 +53,8 @@ export function AdminJobFormPage() {
   const [form, setForm] = useState<JobFormInput>(INITIAL_FORM);
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const [uploadingThumb, setUploadingThumb] = useState(false);
 
@@ -178,6 +181,23 @@ export function AdminJobFormPage() {
       });
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleDeleteJob() {
+    if (!id || deleting) return;
+    setDeleting(true);
+    try {
+      await deleteJob(id);
+      showToast('Job deleted permanently');
+      navigate('/admin/jobs');
+    } catch (err) {
+      showToast('Delete failed', {
+        description: err instanceof Error ? err.message : undefined,
+        variant: 'error',
+      });
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -617,28 +637,74 @@ export function AdminJobFormPage() {
             </div>
           </div>
 
-          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={(e) => handleSubmit(e, 'draft')}
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-navy-900 hover:bg-slate-50"
-            >
-              <Save className="h-4 w-4" />
-              Save as Draft
-            </button>
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              {isEditing && id && (
+                <button
+                  type="button"
+                  disabled={saving || deleting}
+                  onClick={() => setConfirmDeleteOpen(true)}
+                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 text-sm font-bold text-red-700 hover:bg-red-100 sm:w-auto"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Delete Job
+                </button>
+              )}
+            </div>
 
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-royal-600 px-6 text-sm font-extrabold text-white shadow-sm hover:bg-royal-700 disabled:opacity-60"
-            >
-              <Send className="h-4 w-4" />
-              {saving ? 'Saving...' : isEditing ? 'Update Job Notification' : 'Save & Publish'}
-            </button>
+            <div className="flex flex-col-reverse gap-3 sm:flex-row">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={(e) => handleSubmit(e, 'draft')}
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-navy-900 hover:bg-slate-50"
+              >
+                <Save className="h-4 w-4" />
+                Save as Draft
+              </button>
+
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-royal-600 px-6 text-sm font-extrabold text-white shadow-sm hover:bg-royal-700 disabled:opacity-60"
+              >
+                <Send className="h-4 w-4" />
+                {saving ? 'Saving...' : isEditing ? 'Update Job Notification' : 'Save & Publish'}
+              </button>
+            </div>
           </div>
         </div>
       </form>
+
+      {confirmDeleteOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
+            <h2 className="text-lg font-extrabold text-navy-900">Delete This Job?</h2>
+            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+              Are you sure you want to permanently delete <strong>{form.title}</strong>? This action
+              cannot be undone.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setConfirmDeleteOpen(false)}
+                className="min-h-[40px] rounded-xl border border-slate-200 px-4 text-xs font-bold text-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleDeleteJob}
+                className="min-h-[40px] rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-60"
+              >
+                {deleting ? 'Deleting...' : 'Delete Permanently'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
