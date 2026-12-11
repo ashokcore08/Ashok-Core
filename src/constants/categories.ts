@@ -142,21 +142,12 @@ export const DEFAULT_CATEGORIES: Omit<JobCategory, 'id' | 'created_at'>[] = [
     is_active: true,
   },
   {
-    name: 'Results & Admit Cards',
-    slug: 'results-admit-cards',
-    description: 'Official exam results, merit lists, scorecards & hall ticket download links.',
-    icon: 'FileCheck2',
-    sector: 'Exam',
-    display_order: 15,
-    is_active: true,
-  },
-  {
     name: 'Exam Notifications',
     slug: 'exam-notifications',
     description: 'Upcoming competitive exam schedules, calendars, syllabi & notifications.',
     icon: 'BellRing',
     sector: 'Exam',
-    display_order: 16,
+    display_order: 15,
     is_active: true,
   },
 ];
@@ -169,7 +160,7 @@ export const JOB_TYPES = [
   'Contract',
   'Work From Home',
   'Walk-in Drive',
-  'Exam / Result',
+  'Exam Notification',
 ] as const;
 
 export const ANNOUNCEMENT_TYPES: AnnouncementType[] = [

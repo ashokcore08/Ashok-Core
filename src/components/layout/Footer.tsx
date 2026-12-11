@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Instagram, Mail, Send, ShieldCheck } from 'lucide-react';
+import { Instagram, Lock, Mail, Send, ShieldCheck } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { SITE_CONFIG, SITE_NAME, SITE_TAGLINE } from '@/constants/categories';
 
@@ -125,9 +125,16 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row">
           <p>&copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved across India.</p>
-          <p>
-            Official career notifications &amp; verified recruitment links.
-          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <span>Official career notifications &amp; verified recruitment links.</span>
+            <Link
+              to="/admin/login"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:border-royal-400 hover:bg-white/10 hover:text-white"
+            >
+              <Lock className="h-3 w-3 text-emerald-400" />
+              Admin Login
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

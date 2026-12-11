@@ -21,7 +21,6 @@ const STATIC_PATHS = [
   '/category/teaching-jobs',
   '/category/freshers-jobs',
   '/category/experienced-jobs',
-  '/category/results-admit-cards',
   '/category/exam-notifications',
   '/about',
   '/contact',

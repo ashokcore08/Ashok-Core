@@ -18,8 +18,7 @@ VALUES
   ('Teaching Jobs', 'teaching-jobs', 'KVS, NVS, CTET, UGC NET, assistant professor & school educator vacancies.', 'BookOpen', 'Government', 12, true),
   ('Freshers Jobs', 'freshers-jobs', 'Entry-level opportunities tailored for 2024–2026 graduates & freshers.', 'Sparkles', 'General', 13, true),
   ('Experienced Jobs', 'experienced-jobs', 'Mid-level and senior roles for working professionals across industries.', 'Award', 'General', 14, true),
-  ('Results & Admit Cards', 'results-admit-cards', 'Official exam results, merit lists, scorecards & hall ticket download links.', 'FileCheck2', 'Exam', 15, true),
-  ('Exam Notifications', 'exam-notifications', 'Upcoming competitive exam schedules, calendars, syllabi & notifications.', 'BellRing', 'Exam', 16, true)
+  ('Exam Notifications', 'exam-notifications', 'Upcoming competitive exam schedules, calendars, syllabi & notifications.', 'BellRing', 'Exam', 15, true)
 ON CONFLICT (slug) DO UPDATE SET
   name = EXCLUDED.name,
   description = EXCLUDED.description,
@@ -27,3 +26,7 @@ ON CONFLICT (slug) DO UPDATE SET
   sector = EXCLUDED.sector,
   display_order = EXCLUDED.display_order,
   is_active = EXCLUDED.is_active;
+
+UPDATE public.job_categories
+SET is_active = false
+WHERE slug = 'results-admit-cards';

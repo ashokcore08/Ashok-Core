@@ -5,6 +5,8 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { JobCard } from '@/components/jobs/JobCard';
 import { AdminGuard } from '@/components/admin/AdminGuard';
+import { Footer } from '@/components/layout/Footer';
+import { Navbar } from '@/components/layout/Navbar';
 import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
 import { HomePage } from '@/pages/HomePage';
 import { JobsListingPage } from '@/pages/JobsListingPage';
@@ -64,7 +66,7 @@ const SAMPLE_JOB: Job = {
 };
 
 describe('Public & Admin Portal Component Verification', () => {
-  it('renders homepage hero, all 16 categories, and zero public registration prompts', async () => {
+  it('renders homepage hero, categories, and zero public registration prompts', async () => {
     renderWithProviders(<HomePage />);
 
     expect(
@@ -76,8 +78,19 @@ describe('Public & Admin Portal Component Verification', () => {
       expect(matches.length).toBeGreaterThanOrEqual(1);
     }
 
+    expect(screen.queryByText(/Results & Admit Cards/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/sign up/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/register/i)).not.toBeInTheDocument();
+  });
+
+  it('renders Navbar without Results and Footer with Admin Login link', () => {
+    const navRender = renderWithProviders(<Navbar />);
+    expect(screen.queryByRole('link', { name: /^Results$/i })).not.toBeInTheDocument();
+    navRender.unmount();
+
+    renderWithProviders(<Footer />);
+    const adminLink = screen.getByRole('link', { name: /Admin Login/i });
+    expect(adminLink).toHaveAttribute('href', '/admin/login');
   });
 
   it('disables Apply Now and shows EXPIRED badge when job deadline has passed', () => {

@@ -10,8 +10,8 @@ import {
 import { announcementFormSchema, jobFormSchema } from '@/lib/validation';
 
 describe('ASHOKCORE JOB UPDATES - Core Utilities & Security Validation', () => {
-  it('provides all 16 All-India job categories without regional restrictions', () => {
-    expect(DEFAULT_CATEGORIES).toHaveLength(16);
+  it('provides all 15 All-India job categories without regional restrictions', () => {
+    expect(DEFAULT_CATEGORIES).toHaveLength(15);
     const serialized = JSON.stringify(DEFAULT_CATEGORIES).toLowerCase();
     expect(serialized).not.toContain('telangana');
   });

@@ -12,7 +12,6 @@ const NAV_LINKS = [
   { label: 'Private Jobs', to: '/category/private-jobs' },
   { label: 'IT Jobs', to: '/category/it-software-jobs' },
   { label: 'Internships', to: '/category/internships' },
-  { label: 'Results', to: '/category/results-admit-cards' },
 ];
 
 export function Navbar() {

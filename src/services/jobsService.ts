@@ -56,7 +56,7 @@ export async function fetchPublicCategories(): Promise<JobCategory[]> {
     return DEFAULT_CATEGORIES.map((c, idx) => ({ ...c, id: `cat-${idx + 1}` }));
   }
 
-  return data as JobCategory[];
+  return (data as JobCategory[]).filter((c) => c.slug !== 'results-admit-cards');
 }
 
 export async function fetchPublicStats(): Promise<PublicStats> {
