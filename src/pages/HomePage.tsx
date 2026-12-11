@@ -1,0 +1,578 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Bell,
+  Briefcase,
+  Building2,
+  CheckCircle2,
+  Compass,
+  Flame,
+  Instagram,
+  Landmark,
+  Megaphone,
+  Search,
+  Sparkles,
+  TrendingUp,
+} from 'lucide-react';
+import { AnimatedCounter } from '@/components/common/AnimatedCounter';
+import { CategoryIcon } from '@/components/common/CategoryIcon';
+import { JobGridSkeleton } from '@/components/common/LoadingSkeletons';
+import { SeoHead } from '@/components/common/SeoHead';
+import { JobCard } from '@/components/jobs/JobCard';
+import { SITE_CONFIG, SITE_NAME } from '@/constants/categories';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import { formatDateDisplay, sanitizeExternalUrl } from '@/lib/utils';
+import { fetchActiveAnnouncements } from '@/services/announcementsService';
+import {
+  fetchHomepageData,
+  fetchPublicCategories,
+  fetchPublicStats,
+} from '@/services/jobsService';
+import type { Announcement, Job, JobCategory, PublicStats } from '@/types/database';
+
+export function HomePage() {
+  const navigate = useNavigate();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [categories, setCategories] = useState<JobCategory[]>([]);
+  const [stats, setStats] = useState<PublicStats>({
+    total_published: 0,
+    active_jobs: 0,
+    government_jobs: 0,
+    private_jobs: 0,
+    category_counts: {},
+  });
+  const [latestJobs, setLatestJobs] = useState<Job[]>([]);
+  const [featuredJobs, setFeaturedJobs] = useState<Job[]>([]);
+  const [urgentJobs, setUrgentJobs] = useState<Job[]>([]);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    async function load() {
+      try {
+        const [cats, publicStats, homeJobs, activeAnn] = await Promise.all([
+          fetchPublicCategories(),
+          fetchPublicStats(),
+          fetchHomepageData(),
+          fetchActiveAnnouncements(),
+        ]);
+        if (!mounted) return;
+        setCategories(cats);
+        setStats(publicStats);
+        setLatestJobs(homeJobs.latestJobs);
+        setFeaturedJobs(homeJobs.featuredJobs);
+        setUrgentJobs(homeJobs.urgentJobs);
+        setAnnouncements(activeAnn);
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const popularCategories = useMemo(() => {
+    return [...categories]
+      .map((cat) => {
+        const counts = stats.category_counts[cat.slug];
+        return {
+          ...cat,
+          activeCount: counts?.active ?? 0,
+          totalViews: counts?.views ?? 0,
+          totalCount: counts?.total ?? 0,
+        };
+      })
+      .sort((a, b) => b.totalViews - a.totalViews || b.activeCount - a.activeCount)
+      .slice(0, 6);
+  }, [categories, stats.category_counts]);
+
+  function handleHeroSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const q = searchTerm.trim();
+    navigate(q ? `/jobs?search=${encodeURIComponent(q)}` : '/jobs');
+  }
+
+  return (
+    <>
+      <SeoHead
+        title={`${SITE_NAME} – All-India Government, Private, IT Jobs & Internships`}
+        description="Find the latest Government Jobs, Private Jobs, IT Opportunities, Internships and Career Updates – All in One Place."
+        canonicalPath="/"
+      />
+
+      {/* HERO SECTION */}
+      <section className="relative overflow-hidden bg-navy-900 text-white">
+        {/* Subtle animated background shapes */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-royal-600/25 blur-3xl animate-subtle-float" />
+          <div className="absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-emerald-500/15 blur-3xl animate-subtle-float" />
+          <div
+            className="absolute inset-0 opacity-[0.06]"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.8) 1px, transparent 0)',
+              backgroundSize: '28px 28px',
+            }}
+          />
+        </div>
+
+        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+          <div className="mx-auto max-w-3xl text-center">
+            {/* Latest Updates indicator */}
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+              className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-bold text-emerald-300 backdrop-blur-sm"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              All-India Daily Career &amp; Job Updates • Open Access
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.05 }}
+              className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl leading-[1.15]"
+            >
+              Discover Your Next Career Opportunity
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.12 }}
+              className="mt-4 text-sm leading-relaxed text-slate-200 sm:text-lg"
+            >
+              Find the latest Government Jobs, Private Jobs, IT Opportunities, Internships and
+              Career Updates – All in One Place.
+            </motion.p>
+
+            {/* Hero Search Bar */}
+            <motion.form
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.18 }}
+              onSubmit={handleHeroSearch}
+              className="mt-7 flex flex-col gap-2.5 rounded-2xl border border-white/15 bg-white/10 p-2 backdrop-blur-md sm:flex-row"
+            >
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-300" />
+                <input
+                  type="search"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search role, company, degree, or city..."
+                  aria-label="Search jobs"
+                  className="h-12 w-full rounded-xl bg-white px-10 pr-4 text-sm font-medium text-navy-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-royal-500"
+                />
+              </div>
+              <motion.button
+                whileTap={{ scale: 0.98 }}
+                type="submit"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-royal-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-royal-500"
+              >
+                <Search className="h-4 w-4" />
+                Find Jobs
+              </motion.button>
+            </motion.form>
+
+            {/* Hero CTA Buttons */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.24 }}
+              className="mt-5 flex flex-wrap items-center justify-center gap-3"
+            >
+              <Link
+                to="/jobs"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-500"
+              >
+                Explore Jobs
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <a
+                href="#categories"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"
+              >
+                <Compass className="h-4 w-4" />
+                Browse Categories
+              </a>
+            </motion.div>
+          </div>
+
+          {/* LIVE DATABASE STATISTICS */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.28 }}
+            className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
+          >
+            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+                <Briefcase className="h-4 w-4 text-royal-300" />
+                Total Published Jobs
+              </div>
+              <p className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
+                <AnimatedCounter value={stats.total_published} />
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                Active Jobs
+              </div>
+              <p className="mt-2 text-2xl font-extrabold text-emerald-400 sm:text-3xl">
+                <AnimatedCounter value={stats.active_jobs} />
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+                <Landmark className="h-4 w-4 text-royal-300" />
+                Government Jobs
+              </div>
+              <p className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
+                <AnimatedCounter value={stats.government_jobs} />
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+                <Building2 className="h-4 w-4 text-emerald-400" />
+                Private Jobs
+              </div>
+              <p className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
+                <AnimatedCounter value={stats.private_jobs} />
+              </p>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* SUPABASE CONNECTION NOTICE (shown only if env vars are missing) */}
+      {!isSupabaseConfigured && (
+        <div className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+            <div>
+              <p className="font-bold">Connect Supabase to display live job notifications</p>
+              <p className="mt-0.5 text-xs text-amber-800">
+                Set <code className="font-mono font-semibold">VITE_SUPABASE_URL</code> and{' '}
+                <code className="font-mono font-semibold">VITE_SUPABASE_ANON_KEY</code> in your{' '}
+                <code className="font-mono">.env</code> file and run the SQL migrations in{' '}
+                <code className="font-mono">supabase/migrations/</code>. No fabricated jobs are
+                shown.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ANNOUNCEMENTS BAR / UPDATES */}
+      {announcements.length > 0 && (
+        <section aria-label="Important Announcements" className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-royal-200 bg-gradient-to-r from-royal-50 via-white to-emerald-50/70 p-4 shadow-card">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-royal-600 text-white">
+                  <Megaphone className="h-4 w-4" />
+                </span>
+                <div>
+                  <h2 className="text-sm font-extrabold text-navy-900 sm:text-base">
+                    Official Announcements &amp; Alerts
+                  </h2>
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+              {announcements.slice(0, 4).map((ann) => {
+                const safeLink = sanitizeExternalUrl(ann.link_url);
+                return (
+                  <div
+                    key={ann.id}
+                    className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-3.5"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-navy-900/5 px-2.5 py-0.5 text-[11px] font-bold text-royal-700">
+                          <Bell className="h-3 w-3" />
+                          {ann.announcement_type}
+                        </span>
+                        <span className="text-[11px] text-slate-400">
+                          {formatDateDisplay(ann.created_at)}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 text-sm font-bold text-navy-900">{ann.title}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600">{ann.message}</p>
+                    </div>
+                    {safeLink && (
+                      <a
+                        href={safeLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-royal-600 hover:text-royal-700"
+                      >
+                        Check Official Update
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* JOB CATEGORIES GRID (All 16 Categories) */}
+      <section id="categories" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-royal-600">
+              All-India Opportunities
+            </span>
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">
+              Browse by Job Category
+            </h2>
+          </div>
+          <Link
+            to="/jobs"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-royal-600 hover:text-royal-700"
+          >
+            View All Openings
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 sm:gap-4">
+          {categories.map((cat, idx) => {
+            const counts = stats.category_counts[cat.slug];
+            const activeCount = counts?.active ?? 0;
+            return (
+              <motion.div
+                key={cat.slug}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.25, delay: Math.min(idx * 0.025, 0.2) }}
+                whileHover={{ y: -3 }}
+              >
+                <Link
+                  to={`/category/${cat.slug}`}
+                  className="group flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-card transition-all hover:border-royal-300 hover:shadow-card-hover"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-royal-50 text-royal-600 transition-colors group-hover:bg-royal-600 group-hover:text-white">
+                        <CategoryIcon name={cat.icon} className="h-5 w-5" />
+                      </span>
+                      <span className="rounded-full bg-surface-100 px-2.5 py-0.5 text-[11px] font-bold text-navy-900">
+                        {activeCount} Active
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-sm font-bold text-navy-900 group-hover:text-royal-700 sm:text-[15px]">
+                      {cat.name}
+                    </h3>
+                    <p className="mt-1 hidden text-xs leading-relaxed text-slate-500 sm:line-clamp-2 sm:block">
+                      {cat.description}
+                    </p>
+                  </div>
+                </Link>
+              </motion.div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* URGENT NOTIFICATIONS */}
+      {urgentJobs.length > 0 && (
+        <section className="border-y border-amber-200/70 bg-amber-50/40 py-10">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-white">
+                  <Flame className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-xl font-extrabold text-navy-900 sm:text-2xl">
+                    Urgent Notifications — Closing Soon
+                  </h2>
+                  <p className="text-xs text-slate-600 sm:text-sm">
+                    Apply before the approaching official deadline
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/jobs?deadline=closing_soon"
+                className="text-xs font-bold text-royal-600 hover:text-royal-700 sm:text-sm"
+              >
+                See All &rarr;
+              </Link>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {urgentJobs.map((job, idx) => (
+                <JobCard key={job.id} job={job} index={idx} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* FEATURED JOBS */}
+      {featuredJobs.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-royal-600 text-white">
+                <Sparkles className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="text-xl font-extrabold text-navy-900 sm:text-2xl">
+                  Featured Career Opportunities
+                </h2>
+                <p className="text-xs text-slate-600 sm:text-sm">
+                  Handpicked top recruitments across India
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/jobs?featured=true"
+              className="text-xs font-bold text-royal-600 hover:text-royal-700 sm:text-sm"
+            >
+              View Featured &rarr;
+            </Link>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {featuredJobs.map((job, idx) => (
+              <JobCard key={job.id} job={job} index={idx} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* LATEST JOB NOTIFICATIONS */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
+              Updated Daily
+            </span>
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">
+              Latest Job Notifications
+            </h2>
+          </div>
+          <Link
+            to="/jobs"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-royal-600 hover:text-royal-700"
+          >
+            Explore All Jobs
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-6">
+          {loading ? (
+            <JobGridSkeleton count={6} />
+          ) : latestJobs.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {latestJobs.map((job, idx) => (
+                <JobCard key={job.id} job={job} index={idx} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+              <Briefcase className="mx-auto h-10 w-10 text-slate-400" />
+              <h3 className="mt-3 text-base font-bold text-navy-900">
+                No published job notifications yet
+              </h3>
+              <p className="mt-1 text-sm text-slate-600">
+                New All-India job notifications published by the administrator will appear here
+                automatically.
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* POPULAR JOB CATEGORIES (Dynamic) */}
+      {popularCategories.length > 0 && (
+        <section className="border-t border-slate-200 bg-white py-12">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-2.5">
+              <TrendingUp className="h-5 w-5 text-royal-600" />
+              <h2 className="text-xl font-extrabold text-navy-900 sm:text-2xl">
+                Popular Job Categories
+              </h2>
+            </div>
+            <p className="mt-1 text-sm text-slate-600">
+              Ranked dynamically by live job records and visitor interest
+            </p>
+
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {popularCategories.map((cat) => (
+                <Link
+                  key={cat.slug}
+                  to={`/category/${cat.slug}`}
+                  className="flex items-center justify-between rounded-2xl border border-slate-200 bg-surface-50 p-4 transition hover:border-royal-300 hover:bg-royal-50/50"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-royal-600 shadow-sm">
+                      <CategoryIcon name={cat.icon} className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-bold text-navy-900 truncate">{cat.name}</h3>
+                      <p className="text-xs text-slate-500">
+                        {cat.activeCount} active &bull; {cat.totalViews.toLocaleString('en-IN')} views
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* INSTAGRAM COMMUNITY CTA */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-royal-800 p-6 text-white shadow-card-hover sm:p-10">
+          <div className="relative z-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+            <div className="max-w-xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-emerald-300">
+                <Instagram className="h-3.5 w-3.5" />
+                Instagram Community
+              </span>
+              <h2 className="mt-3 text-2xl font-extrabold sm:text-3xl">
+                Never Miss a Daily Job Reel or Alert
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-200 sm:text-base">
+                Follow {SITE_CONFIG.instagramHandle} on Instagram for daily recruitment summaries,
+                walk-in alerts, and instant apply links straight to your phone.
+              </p>
+            </div>
+            <a
+              href={SITE_CONFIG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[48px] shrink-0 items-center gap-2.5 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-navy-900 shadow-lg transition hover:bg-emerald-50"
+            >
+              <Instagram className="h-5 w-5 text-royal-600" />
+              Follow on Instagram
+            </a>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
