@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, Search, X, Instagram } from 'lucide-react';
+import { Lock, Menu, Search, X, Instagram } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { SITE_CONFIG } from '@/constants/categories';
 
@@ -73,6 +73,15 @@ export function Navbar() {
             <Instagram className="h-3.5 w-3.5 text-emerald-400" />
             Follow
           </a>
+
+          <Link
+            to="/admin/login"
+            title="Authorized Administrator Login"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-navy-900 transition hover:border-royal-300 hover:bg-royal-50 hover:text-royal-700"
+          >
+            <Lock className="h-3.5 w-3.5 text-royal-600" />
+            <span>Admin</span>
+          </Link>
 
           <button
             type="button"
@@ -168,6 +177,14 @@ export function Navbar() {
                   <Instagram className="h-4 w-4 text-emerald-400" />
                   Follow {SITE_CONFIG.instagramHandle}
                 </a>
+                <Link
+                  to="/admin/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-surface-50 px-4 text-sm font-bold text-navy-900"
+                >
+                  <Lock className="h-4 w-4 text-royal-600" />
+                  Admin Login
+                </Link>
               </div>
             </nav>
           </motion.div>
