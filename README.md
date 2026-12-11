@@ -67,10 +67,28 @@ npm run build
 
 ---
 
-## 5. Deployment Instructions (Vercel / Netlify / Cloudflare Pages)
+## 5. Deployment Instructions
 
+### Option A: Firebase Hosting (Recommended)
+1. Ensure `.env` exists locally with your production `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_*` variables (Vite embeds `VITE_*` values during `npm run build`).
+2. Install Firebase CLI (if not already installed):
+   ```bash
+   npm install -g firebase-tools
+   ```
+3. Sign in and link your Firebase project (select **Use an existing project** or create one; `firebase.json` is already configured):
+   ```bash
+   firebase login
+   firebase use --add
+   ```
+4. Build and deploy:
+   ```bash
+   npm run build
+   firebase deploy --only hosting
+   ```
+
+### Option B: Vercel / Netlify / Cloudflare Pages
 1. Push the repository to GitHub.
-2. Import the project in **Vercel** (recommended, includes dynamic `/sitemap.xml` via `api/sitemap.xml.ts` and `vercel.json` SPA rewrites).
+2. Import the project in **Vercel** (includes dynamic `/sitemap.xml` via `api/sitemap.xml.ts` and `vercel.json` SPA rewrites).
 3. Add only the `VITE_*` environment variables in Vercel Project Settings (do **not** add `SUPABASE_SERVICE_ROLE_KEY` to frontend hosting unless needed by a server script).
 4. Build Command: `npm run build` | Output Directory: `dist`.
 5. Configure your custom domain and update `VITE_SITE_URL` and `public/robots.txt`.
