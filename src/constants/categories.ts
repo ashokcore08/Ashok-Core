@@ -6,8 +6,8 @@ export const SITE_TAGLINE = 'ASHOKCORE JOB UPDATES – Your Daily Destination fo
 export const SITE_CONFIG = {
   siteUrl: (import.meta.env.VITE_SITE_URL as string) || 'https://ashokcorejobupdates.com',
   instagramUrl:
-    (import.meta.env.VITE_INSTAGRAM_URL as string) || 'https://instagram.com/ashokcorejobupdates',
-  instagramHandle: (import.meta.env.VITE_INSTAGRAM_HANDLE as string) || '@ashokcorejobupdates',
+    (import.meta.env.VITE_INSTAGRAM_URL as string) || 'https://www.instagram.com/ashokcore_',
+  instagramHandle: (import.meta.env.VITE_INSTAGRAM_HANDLE as string) || '@ashokcore_',
   telegramUrl: (import.meta.env.VITE_TELEGRAM_URL as string) || 'https://t.me/ashokcorejobupdates',
   contactEmail:
     (import.meta.env.VITE_CONTACT_EMAIL as string) || 'contact@ashokcorejobupdates.com',
