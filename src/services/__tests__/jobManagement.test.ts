@@ -207,6 +207,10 @@ function makeQueryBuilder(table: string) {
       rangeBounds = [from, to];
       return builder;
     },
+    limit: (n: number) => {
+      rangeBounds = [0, n - 1];
+      return builder;
+    },
     single: () => {
       isSingle = true;
       return execute();
