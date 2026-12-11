@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { DEFAULT_CATEGORIES, JOB_TYPES } from '@/constants/categories';
 import { useToast } from '@/contexts/ToastContext';
+import { getTodayIST } from '@/lib/utils';
 import {
   createJob,
   deleteJob,
@@ -21,7 +22,13 @@ import {
 import { uploadJobThumbnail, uploadNotificationPdf } from '@/services/storageService';
 import type { JobFormInput } from '@/types/database';
 
-const INITIAL_FORM: JobFormInput = {
+function getDatePlusDays(days: number): string {
+  const [y, m, d] = getTodayIST().split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return dt.toISOString().slice(0, 10);
+}
+
+const getInitialForm = (): JobFormInput => ({
   title: '',
   organization: '',
   category_slug: DEFAULT_CATEGORIES[0].slug,
@@ -42,8 +49,8 @@ const INITIAL_FORM: JobFormInput = {
   selection_process: '',
   required_documents: '',
   how_to_apply: '',
-  start_date: '',
-  last_date: '',
+  start_date: getTodayIST(),
+  last_date: getDatePlusDays(15),
   official_notification_url: '',
   official_apply_url: '',
   additional_info: '',
@@ -51,7 +58,7 @@ const INITIAL_FORM: JobFormInput = {
   thumbnail_url: '',
   is_featured: false,
   status: 'published',
-};
+});
 
 export function AdminJobFormPage() {
   const { id } = useParams<{ id?: string }>();
@@ -59,7 +66,7 @@ export function AdminJobFormPage() {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  const [form, setForm] = useState<JobFormInput>(INITIAL_FORM);
+  const [form, setForm] = useState<JobFormInput>(getInitialForm);
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
@@ -294,7 +301,7 @@ export function AdminJobFormPage() {
             </div>
 
             <div>
-              <label className={labelClass}>Application Deadline (Last Date) *</label>
+              <label className={labelClass}>Last Date to Apply (Deadline) *</label>
               <input
                 type="date"
                 required
@@ -302,6 +309,18 @@ export function AdminJobFormPage() {
                 onChange={(e) => setField('last_date', e.target.value)}
                 className={inputClass}
               />
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                {[7, 15, 30].map((days) => (
+                  <button
+                    key={days}
+                    type="button"
+                    onClick={() => setField('last_date', getDatePlusDays(days))}
+                    className="rounded-lg border border-slate-200 bg-surface-50 px-2.5 py-1 text-[11px] font-bold text-navy-900 hover:border-royal-300 hover:bg-royal-50 hover:text-royal-700"
+                  >
+                    +{days} Days
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div>
