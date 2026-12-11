@@ -77,21 +77,25 @@ export function JobCard({ job, index = 0 }: JobCardProps) {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1], delay: Math.min(index * 0.04, 0.24) }}
-      whileHover={{ y: -4 }}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-white p-4 sm:p-5 shadow-card transition-all duration-200 hover:shadow-card-hover ${
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1], delay: Math.min(index * 0.05, 0.25) }}
+      whileHover={{ y: -6, scale: 1.01 }}
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-white/95 p-4 sm:p-5 shadow-card backdrop-blur-sm transition-all duration-200 hover:shadow-card-hover ${
         expired
-          ? 'border-slate-200/80 bg-slate-50/70'
-          : 'border-slate-200/90 hover:border-royal-300/80'
+          ? 'border-slate-200/80 bg-slate-50/75'
+          : 'border-indigo-100/90 hover:border-indigo-300'
       }`}
     >
       <div
         aria-hidden="true"
-        className={`absolute inset-x-0 top-0 h-[3px] ${
-          expired ? 'bg-slate-200' : job.is_featured ? 'bg-travel-accent' : 'bg-gradient-to-r from-navy-900/80 via-royal-600/80 to-emerald-500/80 opacity-0 transition-opacity duration-300 group-hover:opacity-100'
+        className={`absolute inset-x-0 top-0 h-1 ${
+          expired
+            ? 'bg-slate-200'
+            : job.is_featured
+            ? 'bg-travel-accent'
+            : 'bg-travel-accent opacity-65 transition-opacity duration-300 group-hover:opacity-100'
         }`}
       />
       <div>
@@ -229,12 +233,13 @@ export function JobCard({ job, index = 0 }: JobCardProps) {
             </button>
           ) : (
             <motion.a
-              whileTap={{ scale: 0.97 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
               href={applyUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={handleApplyClick}
-              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-royal-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-royal-700 sm:text-sm"
+              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-travel-btn px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110 sm:text-sm"
             >
               Apply Now
               <ArrowUpRight className="h-4 w-4" />

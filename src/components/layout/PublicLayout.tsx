@@ -21,7 +21,7 @@ export function PublicLayout() {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F4F7FB] text-navy-900 overflow-x-hidden">
+    <div className="flex min-h-screen flex-col bg-travel-page text-navy-900 overflow-x-hidden">
       <ScrollProgressBar />
       <Navbar />
       <motion.main

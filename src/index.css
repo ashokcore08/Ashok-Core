@@ -11,7 +11,7 @@
   body {
     overflow-x: hidden;
     font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
-    background-color: #F4F7FB;
+    background: linear-gradient(135deg, #f5f7ff 0%, #eef4ff 45%, #ecfdf8 100%);
     color: #0B1933;
   }
 }
@@ -25,40 +25,68 @@
     scrollbar-width: none;
   }
 
-  .bg-travel-gradient {
+  .bg-travel-page {
     background: linear-gradient(
-      120deg,
-      #060E1F 0%,
-      #0B1E45 25%,
-      #163B7A 50%,
-      #0F4C5C 75%,
-      #08142B 100%
+      135deg,
+      #f6f8ff 0%,
+      #eef3ff 35%,
+      #ecfdf8 70%,
+      #f3f4ff 100%
     );
     background-size: 260% 260%;
-    animation: travel-gradient 16s ease-in-out infinite;
+    animation: travel-gradient 18s ease-in-out infinite;
+  }
+
+  .bg-travel-gradient {
+    background: linear-gradient(
+      125deg,
+      #091128 0%,
+      #1e1b4b 24%,
+      #1d4ed8 48%,
+      #0f766e 74%,
+      #0b1530 100%
+    );
+    background-size: 320% 320%;
+    animation: travel-gradient 9s ease-in-out infinite;
   }
 
   .bg-travel-accent {
     background: linear-gradient(
       90deg,
-      #1D4ED8 0%,
-      #0EA5E9 33%,
-      #10B981 66%,
-      #2563EB 100%
+      #4f46e5 0%,
+      #2563eb 25%,
+      #06b6d4 50%,
+      #10b981 75%,
+      #4f46e5 100%
     );
     background-size: 240% 240%;
-    animation: travel-gradient 8s linear infinite;
+    animation: travel-gradient 6s linear infinite;
   }
 
-  .bg-travel-surface {
+  .bg-travel-btn {
     background: linear-gradient(
-      135deg,
-      #FFFFFF 0%,
-      #F6F9FF 45%,
-      #F1FBF8 100%
+      100deg,
+      #4338ca 0%,
+      #2563eb 45%,
+      #0d9488 100%
     );
-    background-size: 200% 200%;
-    animation: travel-gradient 14s ease-in-out infinite;
+    background-size: 220% 220%;
+    animation: travel-gradient 6s ease infinite;
+  }
+
+  .text-travel-shimmer {
+    background: linear-gradient(
+      90deg,
+      #67e8f9 0%,
+      #34d399 35%,
+      #a5b4fc 70%,
+      #67e8f9 100%
+    );
+    background-size: 240% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: travel-gradient 5s linear infinite;
   }
 }
 
@@ -76,36 +104,44 @@
 
 @keyframes subtle-float {
   0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0px, 0px, 0) scale(1);
   }
-  50% {
-    transform: translate3d(12px, -14px, 0) scale(1.06);
+  33% {
+    transform: translate3d(28px, -20px, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-16px, 14px, 0) scale(0.96);
   }
 }
 
 @keyframes subtle-float-reverse {
   0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0px, 0px, 0) scale(1);
   }
-  50% {
-    transform: translate3d(-14px, 10px, 0) scale(1.05);
+  33% {
+    transform: translate3d(-26px, 18px, 0) scale(1.07);
+  }
+  66% {
+    transform: translate3d(18px, -16px, 0) scale(0.95);
   }
 }
 
 .animate-subtle-float {
-  animation: subtle-float 9s ease-in-out infinite;
+  animation: subtle-float 10s ease-in-out infinite;
 }
 
 .animate-subtle-float-reverse {
-  animation: subtle-float-reverse 11s ease-in-out infinite;
+  animation: subtle-float-reverse 12s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-subtle-float,
   .animate-subtle-float-reverse,
+  .bg-travel-page,
   .bg-travel-gradient,
   .bg-travel-accent,
-  .bg-travel-surface {
+  .bg-travel-btn,
+  .text-travel-shimmer {
     animation: none;
   }
   html {
