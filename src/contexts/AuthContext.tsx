@@ -21,10 +21,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [adminProfile, setAdminProfile] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  async function verifyAdminRecord(currentSession: Session | null) {
+  async function verifyAdminRecord(
+    currentSession: Session | null
+  ): Promise<{ profile: AdminUser | null; dbError: string | null }> {
     if (!currentSession?.user || !supabase) {
       setAdminProfile(null);
-      return null;
+      return { profile: null, dbError: null };
     }
 
     const { data, error } = await supabase
@@ -34,14 +36,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .eq('is_active', true)
       .maybeSingle();
 
-    if (error || !data) {
+    if (error) {
       setAdminProfile(null);
-      return null;
+      return { profile: null, dbError: error.message };
+    }
+
+    if (!data) {
+      setAdminProfile(null);
+      return { profile: null, dbError: null };
     }
 
     const profile = data as AdminUser;
     setAdminProfile(profile);
-    return profile;
+    return { profile, dbError: null };
   }
 
   useEffect(() => {
@@ -90,12 +97,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { error: error?.message || 'Invalid administrator credentials.' };
     }
 
-    const profile = await verifyAdminRecord(data.session);
+    const { profile, dbError } = await verifyAdminRecord(data.session);
     if (!profile) {
       await supabase.auth.signOut();
       return {
-        error:
-          'Access denied. Only the single authorized administrator account is permitted to sign in.',
+        error: dbError
+          ? `Admin verification error: ${dbError}`
+          : 'Access denied. Only the single authorized administrator account is permitted to sign in.',
       };
     }
 
