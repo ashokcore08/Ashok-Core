@@ -77,15 +77,23 @@ export function JobCard({ job, index = 0 }: JobCardProps) {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.32, delay: Math.min(index * 0.04, 0.24) }}
-      whileHover={{ y: -3 }}
-      className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-4 sm:p-5 shadow-card transition-shadow duration-200 hover:shadow-card-hover ${
-        expired ? 'border-slate-200/80 bg-slate-50/60' : 'border-slate-200/90'
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1], delay: Math.min(index * 0.04, 0.24) }}
+      whileHover={{ y: -4 }}
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-white p-4 sm:p-5 shadow-card transition-all duration-200 hover:shadow-card-hover ${
+        expired
+          ? 'border-slate-200/80 bg-slate-50/70'
+          : 'border-slate-200/90 hover:border-royal-300/80'
       }`}
     >
+      <div
+        aria-hidden="true"
+        className={`absolute inset-x-0 top-0 h-[3px] ${
+          expired ? 'bg-slate-200' : job.is_featured ? 'bg-travel-accent' : 'bg-gradient-to-r from-navy-900/80 via-royal-600/80 to-emerald-500/80 opacity-0 transition-opacity duration-300 group-hover:opacity-100'
+        }`}
+      />
       <div>
         {/* Badges row */}
         <div className="mb-3 flex flex-wrap items-center gap-1.5">

@@ -180,7 +180,7 @@ export function JobDetailsPage() {
       />
 
       {/* Top Breadcrumb & Title Header */}
-      <section className="border-b border-slate-200 bg-navy-900 py-8 text-white sm:py-10">
+      <section className="relative overflow-hidden border-b border-slate-200 bg-travel-gradient py-8 text-white sm:py-10">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <Link
             to="/jobs"

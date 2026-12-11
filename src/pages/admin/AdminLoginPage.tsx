@@ -49,12 +49,16 @@ export function AdminLoginPage() {
         canonicalPath="/admin/login"
         noIndex
       />
-      <div className="flex min-h-screen flex-col justify-center bg-navy-900 px-4 py-12 sm:px-6">
+      <div className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-travel-gradient px-4 py-12 sm:px-6">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-royal-500/25 blur-3xl animate-subtle-float" />
+          <div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl animate-subtle-float-reverse" />
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="mx-auto w-full max-w-md"
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 mx-auto w-full max-w-md"
         >
           <div className="mb-6 flex justify-center">
             <BrandLogo dark />

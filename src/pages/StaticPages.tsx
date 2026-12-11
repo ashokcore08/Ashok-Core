@@ -18,7 +18,7 @@ function InfoShell({
   return (
     <>
       <SeoHead title={title} description={description} canonicalPath={path} />
-      <section className="border-b border-slate-200 bg-navy-900 py-10 text-white">
+      <section className="relative overflow-hidden border-b border-slate-200 bg-travel-gradient py-10 text-white">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <h1 className="text-2xl font-extrabold sm:text-3xl">{title}</h1>
           <p className="mt-2 text-sm text-slate-300">{description}</p>

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { ScrollProgressBar } from '@/components/common/ScrollProgressBar';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { trackPageView } from '@/services/analyticsService';
@@ -20,13 +21,14 @@ export function PublicLayout() {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface-50 text-navy-900 overflow-x-hidden">
+    <div className="flex min-h-screen flex-col bg-[#F4F7FB] text-navy-900 overflow-x-hidden">
+      <ScrollProgressBar />
       <Navbar />
       <motion.main
         key={location.pathname}
-        initial={{ opacity: 0, y: 6 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22, ease: 'easeOut' }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         className="flex-1"
       >
         <Outlet />

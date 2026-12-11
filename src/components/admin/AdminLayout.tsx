@@ -101,7 +101,7 @@ export function AdminLayout() {
       />
       <div className="flex min-h-screen bg-surface-50 text-navy-900 overflow-x-hidden">
         {/* Desktop Sidebar */}
-        <aside className="hidden w-64 shrink-0 bg-navy-900 text-white lg:block">
+        <aside className="hidden w-64 shrink-0 bg-travel-gradient text-white lg:block">
           <div className="sticky top-0 h-screen">{navContent}</div>
         </aside>
 

@@ -107,17 +107,18 @@ export function HomePage() {
       />
 
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-navy-900 text-white">
-        {/* Subtle animated background shapes */}
+      <section className="relative overflow-hidden bg-travel-gradient text-white">
+        {/* Subtle animated aurora background shapes */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-royal-600/25 blur-3xl animate-subtle-float" />
-          <div className="absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-emerald-500/15 blur-3xl animate-subtle-float" />
+          <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-royal-500/30 blur-3xl animate-subtle-float" />
+          <div className="absolute left-1/3 top-1/4 h-72 w-72 rounded-full bg-sky-400/15 blur-3xl animate-subtle-float-reverse" />
+          <div className="absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl animate-subtle-float" />
           <div
-            className="absolute inset-0 opacity-[0.06]"
+            className="absolute inset-0 opacity-[0.07]"
             style={{
               backgroundImage:
-                'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.8) 1px, transparent 0)',
-              backgroundSize: '28px 28px',
+                'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.85) 1px, transparent 0)',
+              backgroundSize: '26px 26px',
             }}
           />
         </div>
@@ -217,42 +218,54 @@ export function HomePage() {
             transition={{ duration: 0.45, delay: 0.28 }}
             className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
           >
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-                <Briefcase className="h-4 w-4 text-royal-300" />
+            <motion.div
+              whileHover={{ y: -3 }}
+              className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md transition hover:border-white/25 hover:bg-white/15"
+            >
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
+                <Briefcase className="h-4 w-4 text-sky-300" />
                 Total Published Jobs
               </div>
               <p className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
                 <AnimatedCounter value={stats.total_published} />
               </p>
-            </div>
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+            </motion.div>
+            <motion.div
+              whileHover={{ y: -3 }}
+              className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md transition hover:border-emerald-400/40 hover:bg-white/15"
+            >
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                 Active Jobs
               </div>
               <p className="mt-2 text-2xl font-extrabold text-emerald-400 sm:text-3xl">
                 <AnimatedCounter value={stats.active_jobs} />
               </p>
-            </div>
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-                <Landmark className="h-4 w-4 text-royal-300" />
+            </motion.div>
+            <motion.div
+              whileHover={{ y: -3 }}
+              className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md transition hover:border-white/25 hover:bg-white/15"
+            >
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
+                <Landmark className="h-4 w-4 text-sky-300" />
                 Government Jobs
               </div>
               <p className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
                 <AnimatedCounter value={stats.government_jobs} />
               </p>
-            </div>
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+            </motion.div>
+            <motion.div
+              whileHover={{ y: -3 }}
+              className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md transition hover:border-white/25 hover:bg-white/15"
+            >
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
                 <Building2 className="h-4 w-4 text-emerald-400" />
                 Private Jobs
               </div>
               <p className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
                 <AnimatedCounter value={stats.private_jobs} />
               </p>
-            </div>
+            </motion.div>
           </motion.div>
         </div>
       </section>
@@ -359,19 +372,24 @@ export function HomePage() {
             return (
               <motion.div
                 key={cat.slug}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.25, delay: Math.min(idx * 0.025, 0.2) }}
-                whileHover={{ y: -3 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1], delay: Math.min(idx * 0.025, 0.2) }}
+                whileHover={{ y: -4, scale: 1.01 }}
+                whileTap={{ scale: 0.98 }}
               >
                 <Link
                   to={`/category/${cat.slug}`}
-                  className="group flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-card transition-all hover:border-royal-300 hover:shadow-card-hover"
+                  className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-4 shadow-card transition-all hover:border-royal-300 hover:shadow-card-hover"
                 >
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-[2px] bg-travel-accent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  />
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-royal-50 text-royal-600 transition-colors group-hover:bg-royal-600 group-hover:text-white">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-royal-50 to-emerald-50 text-royal-600 ring-1 ring-royal-100 transition-all group-hover:from-royal-600 group-hover:to-emerald-600 group-hover:text-white group-hover:ring-transparent">
                         <CategoryIcon name={cat.icon} className="h-5 w-5" />
                       </span>
                       <span className="rounded-full bg-surface-100 px-2.5 py-0.5 text-[11px] font-bold text-navy-900">
@@ -546,7 +564,17 @@ export function HomePage() {
 
       {/* INSTAGRAM COMMUNITY CTA */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-royal-800 p-6 text-white shadow-card-hover sm:p-10">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.38 }}
+          className="relative overflow-hidden rounded-3xl bg-travel-gradient p-6 text-white shadow-card-hover sm:p-10"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-pink-500/20 blur-3xl animate-subtle-float"
+          />
           <div className="relative z-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-xl">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-pink-200">
@@ -561,7 +589,9 @@ export function HomePage() {
                 walk-in alerts, and instant apply links straight to your phone.
               </p>
             </div>
-            <a
+            <motion.a
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
               href={SITE_CONFIG.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -571,9 +601,9 @@ export function HomePage() {
                 <InstagramIcon className="h-5 w-5" />
               </span>
               Follow on Instagram
-            </a>
+            </motion.a>
           </div>
-        </div>
+        </motion.div>
       </section>
     </>
   );
