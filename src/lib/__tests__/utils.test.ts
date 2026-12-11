@@ -82,6 +82,13 @@ describe('ASHOKCORE JOB UPDATES - Core Utilities & Security Validation', () => {
     });
     expect(invalidUrlJob.success).toBe(false);
 
+    const missingDeadlineJob = jobFormSchema.safeParse({
+      ...(validJob.success ? validJob.data : {}),
+      vacancies: '40',
+      last_date: '',
+    });
+    expect(missingDeadlineJob.success).toBe(false);
+
     const validAnn = announcementFormSchema.safeParse({
       title: 'SSC CGL Tier-1 Admit Card Out',
       message: 'Download your hall ticket from the official SSC regional portal.',

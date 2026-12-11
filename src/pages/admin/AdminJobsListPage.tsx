@@ -557,10 +557,11 @@ export function AdminJobsListPage() {
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-600">
-                    Application Last Date
+                    Application Last Date *
                   </label>
                   <input
                     type="date"
+                    required
                     value={quickLastDate}
                     onChange={(e) => setQuickLastDate(e.target.value)}
                     className="h-11 w-full rounded-xl border border-slate-200 bg-surface-50 px-3 text-sm"

@@ -357,7 +357,7 @@ function normalizeJobPayload(
     qualification: parsed.qualification,
     eligible_degrees: parsed.eligible_degrees || null,
     age_limit: parsed.age_limit || null,
-    experience: parsed.experience,
+    experience: parsed.experience || 'Freshers',
     salary: parsed.salary || null,
     vacancies: parsed.vacancies ? Number(parsed.vacancies) : null,
     application_fee: parsed.application_fee || null,

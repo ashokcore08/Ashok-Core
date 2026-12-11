@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, FileUp, ImagePlus, Save, Send, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  FileUp,
+  ImagePlus,
+  Save,
+  Send,
+  Trash2,
+} from 'lucide-react';
 import { DEFAULT_CATEGORIES, JOB_TYPES } from '@/constants/categories';
 import { useToast } from '@/contexts/ToastContext';
 import {
@@ -57,6 +66,7 @@ export function AdminJobFormPage() {
   const [deleting, setDeleting] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const [uploadingThumb, setUploadingThumb] = useState(false);
+  const [showOptionalDetails, setShowOptionalDetails] = useState(isEditing);
 
   useEffect(() => {
     if (!id) return;
@@ -231,16 +241,21 @@ export function AdminJobFormPage() {
         </div>
       </div>
 
-      <form onSubmit={(e) => handleSubmit(e)} className="space-y-6">
-        {/* Section 1: Core Role & Classification */}
+      <form onSubmit={(e) => handleSubmit(e)} className="space-y-5">
+        {/* Section 1: Quick Publish Essentials */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card space-y-4 sm:p-6">
-          <h2 className="text-base font-extrabold text-navy-900 border-b border-slate-100 pb-2.5">
-            1. Core Job Details
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <h2 className="text-base font-extrabold text-navy-900">
+              Quick Job Details
+            </h2>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+              Only essential fields required
+            </span>
+          </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className={labelClass}>1. Job Title *</label>
+              <label className={labelClass}>Job Title *</label>
               <input
                 type="text"
                 required
@@ -252,7 +267,7 @@ export function AdminJobFormPage() {
             </div>
 
             <div>
-              <label className={labelClass}>2. Company / Organization Name *</label>
+              <label className={labelClass}>Company / Organization Name *</label>
               <input
                 type="text"
                 required
@@ -264,7 +279,7 @@ export function AdminJobFormPage() {
             </div>
 
             <div>
-              <label className={labelClass}>3. Job Category *</label>
+              <label className={labelClass}>Job Category *</label>
               <select
                 value={form.category_slug}
                 onChange={(e) => handleCategoryChange(e.target.value)}
@@ -279,22 +294,29 @@ export function AdminJobFormPage() {
             </div>
 
             <div>
-              <label className={labelClass}>4. Job Type *</label>
-              <select
-                value={form.job_type}
-                onChange={(e) => setField('job_type', e.target.value)}
+              <label className={labelClass}>Application Deadline (Last Date) *</label>
+              <input
+                type="date"
+                required
+                value={form.last_date}
+                onChange={(e) => setField('last_date', e.target.value)}
                 className={inputClass}
-              >
-                {JOB_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
             <div>
-              <label className={labelClass}>5. Job Location *</label>
+              <label className={labelClass}>Official Apply URL</label>
+              <input
+                type="url"
+                value={form.official_apply_url}
+                onChange={(e) => setField('official_apply_url', e.target.value)}
+                placeholder="https://official-website.gov.in/apply"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>Job Location *</label>
               <input
                 type="text"
                 required
@@ -306,79 +328,7 @@ export function AdminJobFormPage() {
             </div>
 
             <div>
-              <label className={labelClass}>Sector</label>
-              <select
-                value={form.sector}
-                onChange={(e) => setField('sector', e.target.value as 'Government' | 'Private')}
-                className={inputClass}
-              >
-                <option value="Government">Government</option>
-                <option value="Private">Private</option>
-              </select>
-            </div>
-
-            <div>
-              <label className={labelClass}>Experience Level Tag</label>
-              <select
-                value={form.experience_level}
-                onChange={(e) =>
-                  setField(
-                    'experience_level',
-                    e.target.value as 'Freshers' | 'Experienced' | 'Both'
-                  )
-                }
-                className={inputClass}
-              >
-                <option value="Freshers">Freshers</option>
-                <option value="Experienced">Experienced</option>
-                <option value="Both">Both Freshers &amp; Experienced</option>
-              </select>
-            </div>
-          </div>
-
-          <label className="inline-flex cursor-pointer items-center gap-2.5 pt-1 text-sm font-semibold text-navy-900">
-            <input
-              type="checkbox"
-              checked={form.is_it}
-              onChange={(e) => setField('is_it', e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-royal-600"
-            />
-            Mark as IT / Software Role
-          </label>
-        </div>
-
-        {/* Section 2: Description & Eligibility */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card space-y-4 sm:p-6">
-          <h2 className="text-base font-extrabold text-navy-900 border-b border-slate-100 pb-2.5">
-            2. Description &amp; Eligibility
-          </h2>
-
-          <div>
-            <label className={labelClass}>Job Overview (Short Summary)</label>
-            <textarea
-              rows={2}
-              value={form.overview}
-              onChange={(e) => setField('overview', e.target.value)}
-              placeholder="Brief 1-2 sentence overview for SEO and top summary card..."
-              className="w-full rounded-xl border border-slate-200 bg-surface-50 p-3 text-sm focus:border-royal-500 focus:bg-white focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className={labelClass}>6. Job Description *</label>
-            <textarea
-              rows={5}
-              required
-              value={form.description}
-              onChange={(e) => setField('description', e.target.value)}
-              placeholder="Detailed recruitment notification, roles, responsibilities, and important instructions..."
-              className="w-full rounded-xl border border-slate-200 bg-surface-50 p-3 text-sm focus:border-royal-500 focus:bg-white focus:outline-none"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className={labelClass}>7. Educational Qualification *</label>
+              <label className={labelClass}>Educational Qualification *</label>
               <input
                 type="text"
                 required
@@ -388,225 +338,299 @@ export function AdminJobFormPage() {
                 className={inputClass}
               />
             </div>
-
-            <div>
-              <label className={labelClass}>8. Eligible Degrees</label>
-              <input
-                type="text"
-                value={form.eligible_degrees}
-                onChange={(e) => setField('eligible_degrees', e.target.value)}
-                placeholder="e.g. B.E, B.Tech, BCA, MCA, B.Sc"
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>9. Age Limit</label>
-              <input
-                type="text"
-                value={form.age_limit}
-                onChange={(e) => setField('age_limit', e.target.value)}
-                placeholder="e.g. 18 – 30 Years (Relaxation as per norms)"
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>10. Experience *</label>
-              <input
-                type="text"
-                required
-                value={form.experience}
-                onChange={(e) => setField('experience', e.target.value)}
-                placeholder="e.g. Freshers / 0–2 Years"
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>11. Salary / Package</label>
-              <input
-                type="text"
-                value={form.salary}
-                onChange={(e) => setField('salary', e.target.value)}
-                placeholder="e.g. ₹44,900 – ₹1,42,400 / 6.5 LPA"
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>12. Number of Vacancies</label>
-              <input
-                type="number"
-                min={0}
-                value={form.vacancies}
-                onChange={(e) => setField('vacancies', e.target.value)}
-                placeholder="e.g. 250"
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>13. Application Fee</label>
-              <input
-                type="text"
-                value={form.application_fee}
-                onChange={(e) => setField('application_fee', e.target.value)}
-                placeholder="e.g. General/OBC: ₹100 | SC/ST/Women: Nil"
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>14. Selection Process</label>
-              <input
-                type="text"
-                value={form.selection_process}
-                onChange={(e) => setField('selection_process', e.target.value)}
-                placeholder="e.g. Written Exam / Coding Test / Interview"
-                className={inputClass}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className={labelClass}>Required Documents</label>
-              <textarea
-                rows={3}
-                value={form.required_documents}
-                onChange={(e) => setField('required_documents', e.target.value)}
-                placeholder="Resume, ID proof, educational certificates..."
-                className="w-full rounded-xl border border-slate-200 bg-surface-50 p-3 text-sm"
-              />
-            </div>
-            <div>
-              <label className={labelClass}>How to Apply</label>
-              <textarea
-                rows={3}
-                value={form.how_to_apply}
-                onChange={(e) => setField('how_to_apply', e.target.value)}
-                placeholder="Step-by-step official application steps..."
-                className="w-full rounded-xl border border-slate-200 bg-surface-50 p-3 text-sm"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Section 3: Dates, Official Links & Media Uploads */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card space-y-4 sm:p-6">
-          <h2 className="text-base font-extrabold text-navy-900 border-b border-slate-100 pb-2.5">
-            3. Dates, Official Links &amp; Uploads
-          </h2>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className={labelClass}>15. Application Start Date</label>
-              <input
-                type="date"
-                value={form.start_date}
-                onChange={(e) => setField('start_date', e.target.value)}
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>16. Application Last Date</label>
-              <input
-                type="date"
-                value={form.last_date}
-                onChange={(e) => setField('last_date', e.target.value)}
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>17. Official Notification URL</label>
-              <input
-                type="url"
-                value={form.official_notification_url}
-                onChange={(e) => setField('official_notification_url', e.target.value)}
-                placeholder="https://official-website.gov.in/notification.pdf"
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>18. Official Apply URL</label>
-              <input
-                type="url"
-                value={form.official_apply_url}
-                onChange={(e) => setField('official_apply_url', e.target.value)}
-                placeholder="https://official-website.gov.in/apply"
-                className={inputClass}
-              />
-            </div>
           </div>
 
           <div>
-            <label className={labelClass}>19. Additional Information</label>
+            <label className={labelClass}>Job Description *</label>
             <textarea
-              rows={2}
-              value={form.additional_info}
-              onChange={(e) => setField('additional_info', e.target.value)}
-              placeholder="Exam pattern notes, shift details, or official helpline..."
-              className="w-full rounded-xl border border-slate-200 bg-surface-50 p-3 text-sm"
+              rows={3}
+              required
+              value={form.description}
+              onChange={(e) => setField('description', e.target.value)}
+              placeholder="Short summary of role, eligibility, and key instructions..."
+              className="w-full rounded-xl border border-slate-200 bg-surface-50 p-3 text-sm focus:border-royal-500 focus:bg-white focus:outline-none"
             />
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className={labelClass}>20. Notification PDF (Upload or URL)</label>
-              <input
-                type="url"
-                value={form.notification_pdf_url}
-                onChange={(e) => setField('notification_pdf_url', e.target.value)}
-                placeholder="Uploaded PDF URL or external link"
-                className={inputClass}
-              />
-              <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-navy-900 hover:bg-slate-50">
-                <FileUp className="h-4 w-4 text-royal-600" />
-                {uploadingPdf ? 'Uploading PDF...' : 'Upload PDF (max 15 MB)'}
-                <input
-                  type="file"
-                  accept="application/pdf"
-                  disabled={uploadingPdf}
-                  onChange={handlePdfUpload}
-                  className="hidden"
-                />
-              </label>
-            </div>
-
-            <div>
-              <label className={labelClass}>21. Job Thumbnail (Upload or URL)</label>
-              <input
-                type="url"
-                value={form.thumbnail_url}
-                onChange={(e) => setField('thumbnail_url', e.target.value)}
-                placeholder="Thumbnail image URL"
-                className={inputClass}
-              />
-              <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-navy-900 hover:bg-slate-50">
-                <ImagePlus className="h-4 w-4 text-royal-600" />
-                {uploadingThumb ? 'Uploading Image...' : 'Upload Image (max 5 MB)'}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/avif"
-                  disabled={uploadingThumb}
-                  onChange={handleThumbnailUpload}
-                  className="hidden"
-                />
-              </label>
-            </div>
           </div>
         </div>
 
-        {/* Section 4: Featured & Publication Status */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card space-y-4 sm:p-6">
-          <h2 className="text-base font-extrabold text-navy-900 border-b border-slate-100 pb-2.5">
-            4. Visibility &amp; Publication
-          </h2>
+        {/* Collapsible Optional Fields */}
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-card overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowOptionalDetails((prev) => !prev)}
+            className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-surface-50 transition sm:px-6"
+          >
+            <div>
+              <h2 className="text-sm font-extrabold text-navy-900 sm:text-base">
+                Optional Details (Salary, Vacancies, PDF, Thumbnail, Eligibility)
+              </h2>
+              <p className="text-xs text-slate-500">
+                {showOptionalDetails
+                  ? 'Tap to collapse optional fields'
+                  : 'Optional — tap to add salary, vacancies, age limit, PDF, or thumbnail'}
+              </p>
+            </div>
+            {showOptionalDetails ? (
+              <ChevronUp className="h-5 w-5 shrink-0 text-slate-500" />
+            ) : (
+              <ChevronDown className="h-5 w-5 shrink-0 text-slate-500" />
+            )}
+          </button>
 
+          {showOptionalDetails && (
+            <div className="border-t border-slate-100 p-5 space-y-5 sm:p-6">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={labelClass}>Job Type</label>
+                  <select
+                    value={form.job_type}
+                    onChange={(e) => setField('job_type', e.target.value)}
+                    className={inputClass}
+                  >
+                    {JOB_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Sector</label>
+                  <select
+                    value={form.sector}
+                    onChange={(e) => setField('sector', e.target.value as 'Government' | 'Private')}
+                    className={inputClass}
+                  >
+                    <option value="Government">Government</option>
+                    <option value="Private">Private</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Experience Level Tag</label>
+                  <select
+                    value={form.experience_level}
+                    onChange={(e) =>
+                      setField(
+                        'experience_level',
+                        e.target.value as 'Freshers' | 'Experienced' | 'Both'
+                      )
+                    }
+                    className={inputClass}
+                  >
+                    <option value="Freshers">Freshers</option>
+                    <option value="Experienced">Experienced</option>
+                    <option value="Both">Both Freshers &amp; Experienced</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Experience Text</label>
+                  <input
+                    type="text"
+                    value={form.experience}
+                    onChange={(e) => setField('experience', e.target.value)}
+                    placeholder="e.g. Freshers / 0–2 Years"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Salary / Package</label>
+                  <input
+                    type="text"
+                    value={form.salary}
+                    onChange={(e) => setField('salary', e.target.value)}
+                    placeholder="e.g. ₹44,900 – ₹1,42,400 / 6.5 LPA"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Number of Vacancies</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.vacancies}
+                    onChange={(e) => setField('vacancies', e.target.value)}
+                    placeholder="e.g. 250"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Eligible Degrees</label>
+                  <input
+                    type="text"
+                    value={form.eligible_degrees}
+                    onChange={(e) => setField('eligible_degrees', e.target.value)}
+                    placeholder="e.g. B.E, B.Tech, BCA, MCA, B.Sc"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Age Limit</label>
+                  <input
+                    type="text"
+                    value={form.age_limit}
+                    onChange={(e) => setField('age_limit', e.target.value)}
+                    placeholder="e.g. 18 – 30 Years"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Application Fee</label>
+                  <input
+                    type="text"
+                    value={form.application_fee}
+                    onChange={(e) => setField('application_fee', e.target.value)}
+                    placeholder="e.g. General/OBC: ₹100 | SC/ST/Women: Nil"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Selection Process</label>
+                  <input
+                    type="text"
+                    value={form.selection_process}
+                    onChange={(e) => setField('selection_process', e.target.value)}
+                    placeholder="e.g. Written Exam / Coding Test / Interview"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Application Start Date</label>
+                  <input
+                    type="date"
+                    value={form.start_date}
+                    onChange={(e) => setField('start_date', e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Official Notification URL</label>
+                  <input
+                    type="url"
+                    value={form.official_notification_url}
+                    onChange={(e) => setField('official_notification_url', e.target.value)}
+                    placeholder="https://official-website.gov.in/notification.pdf"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-navy-900">
+                <input
+                  type="checkbox"
+                  checked={form.is_it}
+                  onChange={(e) => setField('is_it', e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-royal-600"
+                />
+                Mark as IT / Software Role
+              </label>
+
+              <div>
+                <label className={labelClass}>Job Overview (Short Summary)</label>
+                <textarea
+                  rows={2}
+                  value={form.overview}
+                  onChange={(e) => setField('overview', e.target.value)}
+                  placeholder="Brief 1-2 sentence overview for SEO..."
+                  className="w-full rounded-xl border border-slate-200 bg-surface-50 p-3 text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={labelClass}>Required Documents</label>
+                  <textarea
+                    rows={2}
+                    value={form.required_documents}
+                    onChange={(e) => setField('required_documents', e.target.value)}
+                    placeholder="Resume, ID proof, certificates..."
+                    className="w-full rounded-xl border border-slate-200 bg-surface-50 p-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>How to Apply</label>
+                  <textarea
+                    rows={2}
+                    value={form.how_to_apply}
+                    onChange={(e) => setField('how_to_apply', e.target.value)}
+                    placeholder="Step-by-step instructions..."
+                    className="w-full rounded-xl border border-slate-200 bg-surface-50 p-3 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className={labelClass}>Additional Information</label>
+                <textarea
+                  rows={2}
+                  value={form.additional_info}
+                  onChange={(e) => setField('additional_info', e.target.value)}
+                  placeholder="Exam pattern notes, shift details, or official helpline..."
+                  className="w-full rounded-xl border border-slate-200 bg-surface-50 p-3 text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={labelClass}>Notification PDF (Upload or URL)</label>
+                  <input
+                    type="url"
+                    value={form.notification_pdf_url}
+                    onChange={(e) => setField('notification_pdf_url', e.target.value)}
+                    placeholder="Uploaded PDF URL or external link"
+                    className={inputClass}
+                  />
+                  <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-navy-900 hover:bg-slate-50">
+                    <FileUp className="h-4 w-4 text-royal-600" />
+                    {uploadingPdf ? 'Uploading PDF...' : 'Upload PDF (max 15 MB)'}
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      disabled={uploadingPdf}
+                      onChange={handlePdfUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Job Thumbnail (Upload or URL)</label>
+                  <input
+                    type="url"
+                    value={form.thumbnail_url}
+                    onChange={(e) => setField('thumbnail_url', e.target.value)}
+                    placeholder="Thumbnail image URL"
+                    className={inputClass}
+                  />
+                  <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-navy-900 hover:bg-slate-50">
+                    <ImagePlus className="h-4 w-4 text-royal-600" />
+                    {uploadingThumb ? 'Uploading Image...' : 'Upload Image (max 5 MB)'}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/avif"
+                      disabled={uploadingThumb}
+                      onChange={handleThumbnailUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Publish & Actions */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card space-y-4 sm:p-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-center">
             <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-surface-50 p-3.5">
               <input
@@ -616,13 +640,13 @@ export function AdminJobFormPage() {
                 className="h-4 w-4 rounded border-slate-300 text-royal-600"
               />
               <div>
-                <p className="text-sm font-bold text-navy-900">22. Featured Job</p>
+                <p className="text-sm font-bold text-navy-900">Featured Job</p>
                 <p className="text-xs text-slate-500">Highlight in homepage Featured section</p>
               </div>
             </label>
 
             <div>
-              <label className={labelClass}>23. Publication Status</label>
+              <label className={labelClass}>Publication Status</label>
               <select
                 value={form.status}
                 onChange={(e) =>

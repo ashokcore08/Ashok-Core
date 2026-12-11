@@ -30,7 +30,7 @@ export const jobFormSchema = z.object({
   qualification: z.string().trim().min(2, 'Educational qualification is required').max(200),
   eligible_degrees: z.string().trim().max(300),
   age_limit: z.string().trim().max(160),
-  experience: z.string().trim().min(1, 'Experience details are required').max(160),
+  experience: z.string().trim().max(160),
   salary: z.string().trim().max(160),
   vacancies: z
     .string()
@@ -43,7 +43,7 @@ export const jobFormSchema = z.object({
   required_documents: z.string().trim().max(1200),
   how_to_apply: z.string().trim().max(2000),
   start_date: z.string().trim(),
-  last_date: z.string().trim(),
+  last_date: z.string().trim().min(1, 'Application deadline date is required'),
   official_notification_url: optionalHttpUrl,
   official_apply_url: optionalHttpUrl,
   additional_info: z.string().trim().max(2500),
