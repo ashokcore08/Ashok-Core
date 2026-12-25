@@ -249,126 +249,41 @@ export function AdminJobFormPage() {
       </div>
 
       <form onSubmit={(e) => handleSubmit(e)} className="space-y-5">
-        {/* Section 1: Quick Publish Essentials */}
+        {/* Section 1: Instant 2-Field Upload */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card space-y-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
             <h2 className="text-base font-extrabold text-navy-900">
-              Quick Job Details
+              Instant Job Upload
             </h2>
             <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-              Only essential fields required
+              Just Job Name &amp; Apply Link needed
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <label className={labelClass}>Job Title *</label>
+          <div className="grid grid-cols-1 gap-4">
+            <div>
+              <label className={labelClass}>Job Name (Title) *</label>
               <input
                 type="text"
                 required
                 value={form.title}
                 onChange={(e) => setField('title', e.target.value)}
-                placeholder="e.g. Software Developer (Freshers) / SSC CGL 2026"
+                placeholder="e.g. Wipro Associate Hiring 2026 / SSC CGL"
                 className={inputClass}
               />
             </div>
 
             <div>
-              <label className={labelClass}>Company / Organization Name *</label>
-              <input
-                type="text"
-                required
-                value={form.organization}
-                onChange={(e) => setField('organization', e.target.value)}
-                placeholder="e.g. Staff Selection Commission / TCS"
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>Job Category *</label>
-              <select
-                value={form.category_slug}
-                onChange={(e) => handleCategoryChange(e.target.value)}
-                className={inputClass}
-              >
-                {DEFAULT_CATEGORIES.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className={labelClass}>Last Date to Apply (Deadline) *</label>
-              <input
-                type="date"
-                required
-                value={form.last_date}
-                onChange={(e) => setField('last_date', e.target.value)}
-                className={inputClass}
-              />
-              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                {[7, 15, 30].map((days) => (
-                  <button
-                    key={days}
-                    type="button"
-                    onClick={() => setField('last_date', getDatePlusDays(days))}
-                    className="rounded-lg border border-slate-200 bg-surface-50 px-2.5 py-1 text-[11px] font-bold text-navy-900 hover:border-royal-300 hover:bg-royal-50 hover:text-royal-700"
-                  >
-                    +{days} Days
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className={labelClass}>Official Apply URL</label>
+              <label className={labelClass}>Official Apply Link (URL) *</label>
               <input
                 type="url"
+                required
                 value={form.official_apply_url}
                 onChange={(e) => setField('official_apply_url', e.target.value)}
-                placeholder="https://official-website.gov.in/apply"
+                placeholder="https://official-website.com/apply"
                 className={inputClass}
               />
             </div>
-
-            <div>
-              <label className={labelClass}>Job Location *</label>
-              <input
-                type="text"
-                required
-                value={form.location}
-                onChange={(e) => setField('location', e.target.value)}
-                placeholder="e.g. All India / Bengaluru / Remote"
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>Educational Qualification *</label>
-              <input
-                type="text"
-                required
-                value={form.qualification}
-                onChange={(e) => setField('qualification', e.target.value)}
-                placeholder="e.g. Any Graduate / B.Tech / 12th Pass"
-                className={inputClass}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className={labelClass}>Job Description *</label>
-            <textarea
-              rows={3}
-              required
-              value={form.description}
-              onChange={(e) => setField('description', e.target.value)}
-              placeholder="Short summary of role, eligibility, and key instructions..."
-              className="w-full rounded-xl border border-slate-200 bg-surface-50 p-3 text-sm focus:border-royal-500 focus:bg-white focus:outline-none"
-            />
           </div>
         </div>
 
@@ -381,12 +296,12 @@ export function AdminJobFormPage() {
           >
             <div>
               <h2 className="text-sm font-extrabold text-navy-900 sm:text-base">
-                Optional Details (Salary, Vacancies, PDF, Thumbnail, Eligibility)
+                More Details (Optional — Company, Category, Deadline, Salary, PDF)
               </h2>
               <p className="text-xs text-slate-500">
                 {showOptionalDetails
                   ? 'Tap to collapse optional fields'
-                  : 'Optional — tap to add salary, vacancies, age limit, PDF, or thumbnail'}
+                  : 'Optional — defaults are pre-filled automatically; tap only if you want to customize'}
               </p>
             </div>
             {showOptionalDetails ? (
@@ -399,6 +314,76 @@ export function AdminJobFormPage() {
           {showOptionalDetails && (
             <div className="border-t border-slate-100 p-5 space-y-5 sm:p-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={labelClass}>Company / Organization Name</label>
+                  <input
+                    type="text"
+                    value={form.organization}
+                    onChange={(e) => setField('organization', e.target.value)}
+                    placeholder="e.g. Wipro / Staff Selection Commission"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Job Category</label>
+                  <select
+                    value={form.category_slug}
+                    onChange={(e) => handleCategoryChange(e.target.value)}
+                    className={inputClass}
+                  >
+                    {DEFAULT_CATEGORIES.map((c) => (
+                      <option key={c.slug} value={c.slug}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Last Date to Apply (Deadline)</label>
+                  <input
+                    type="date"
+                    value={form.last_date}
+                    onChange={(e) => setField('last_date', e.target.value)}
+                    className={inputClass}
+                  />
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    {[7, 15, 30].map((days) => (
+                      <button
+                        key={days}
+                        type="button"
+                        onClick={() => setField('last_date', getDatePlusDays(days))}
+                        className="rounded-lg border border-slate-200 bg-surface-50 px-2.5 py-1 text-[11px] font-bold text-navy-900 hover:border-royal-300 hover:bg-royal-50 hover:text-royal-700"
+                      >
+                        +{days} Days
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Job Location</label>
+                  <input
+                    type="text"
+                    value={form.location}
+                    onChange={(e) => setField('location', e.target.value)}
+                    placeholder="e.g. All India / Bengaluru / Remote"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Educational Qualification</label>
+                  <input
+                    type="text"
+                    value={form.qualification}
+                    onChange={(e) => setField('qualification', e.target.value)}
+                    placeholder="e.g. Any Graduate / B.Tech / 12th Pass"
+                    className={inputClass}
+                  />
+                </div>
+
                 <div>
                   <label className={labelClass}>Job Type</label>
                   <select
@@ -553,6 +538,17 @@ export function AdminJobFormPage() {
                 />
                 Mark as IT / Software Role
               </label>
+
+              <div>
+                <label className={labelClass}>Job Description (Optional)</label>
+                <textarea
+                  rows={3}
+                  value={form.description}
+                  onChange={(e) => setField('description', e.target.value)}
+                  placeholder="Optional details — auto-filled if left blank..."
+                  className="w-full rounded-xl border border-slate-200 bg-surface-50 p-3 text-sm"
+                />
+              </div>
 
               <div>
                 <label className={labelClass}>Job Overview (Short Summary)</label>

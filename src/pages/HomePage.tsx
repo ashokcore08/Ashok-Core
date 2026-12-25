@@ -381,7 +381,51 @@ export function HomePage() {
         </section>
       )}
 
-      {/* JOB CATEGORIES GRID (All 16 Categories) */}
+      {/* ALL PUBLISHED JOBS ON MAIN PAGE */}
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
+              Updated Daily • Direct Apply
+            </span>
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">
+              Latest Job Notifications
+            </h2>
+          </div>
+          <Link
+            to="/jobs"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-royal-600 hover:text-royal-700"
+          >
+            Search &amp; Filter Jobs
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-6">
+          {loading ? (
+            <JobGridSkeleton count={6} />
+          ) : latestJobs.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {latestJobs.map((job, idx) => (
+                <JobCard key={job.id} job={job} index={idx} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+              <Briefcase className="mx-auto h-10 w-10 text-slate-400" />
+              <h3 className="mt-3 text-base font-bold text-navy-900">
+                No published job notifications yet
+              </h3>
+              <p className="mt-1 text-sm text-slate-600">
+                New All-India job notifications published by the administrator will appear here
+                automatically.
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* JOB CATEGORIES GRID */}
       <section id="categories" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
@@ -528,50 +572,6 @@ export function HomePage() {
           </div>
         </section>
       )}
-
-      {/* LATEST JOB NOTIFICATIONS */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
-              Updated Daily
-            </span>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">
-              Latest Job Notifications
-            </h2>
-          </div>
-          <Link
-            to="/jobs"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-royal-600 hover:text-royal-700"
-          >
-            Explore All Jobs
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-6">
-          {loading ? (
-            <JobGridSkeleton count={6} />
-          ) : latestJobs.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {latestJobs.map((job, idx) => (
-                <JobCard key={job.id} job={job} index={idx} />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-              <Briefcase className="mx-auto h-10 w-10 text-slate-400" />
-              <h3 className="mt-3 text-base font-bold text-navy-900">
-                No published job notifications yet
-              </h3>
-              <p className="mt-1 text-sm text-slate-600">
-                New All-India job notifications published by the administrator will appear here
-                automatically.
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
 
       {/* POPULAR JOB CATEGORIES (Dynamic) */}
       {popularCategories.length > 0 && (

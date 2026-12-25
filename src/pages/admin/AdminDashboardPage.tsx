@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -12,19 +12,33 @@ import {
   Megaphone,
   MousePointerClick,
   PlusCircle,
+  Send,
   Sparkles,
   Users,
 } from 'lucide-react';
 import { AnimatedCounter } from '@/components/common/AnimatedCounter';
-import { formatDateDisplay, getDaysRemaining, isJobExpired } from '@/lib/utils';
+import { DEFAULT_CATEGORIES } from '@/constants/categories';
+import { useToast } from '@/contexts/ToastContext';
+import { formatDateDisplay, getDaysRemaining, getTodayIST, isJobExpired } from '@/lib/utils';
 import { fetchAdminAnalytics, type AdminAnalyticsSummary } from '@/services/analyticsService';
-import { fetchAdminJobs } from '@/services/jobsService';
+import { createJob, fetchAdminJobs } from '@/services/jobsService';
 import type { Job } from '@/types/database';
 
+function getDefaultDeadlinePlus15(): string {
+  const [y, m, d] = getTodayIST().split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 15)).toISOString().slice(0, 10);
+}
+
 export function AdminDashboardPage() {
+  const { showToast } = useToast();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [analytics, setAnalytics] = useState<AdminAnalyticsSummary | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Instant 2-field quick upload on Dashboard
+  const [quickTitle, setQuickTitle] = useState('');
+  const [quickApplyUrl, setQuickApplyUrl] = useState('');
+  const [quickPosting, setQuickPosting] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -44,6 +58,58 @@ export function AdminDashboardPage() {
       mounted = false;
     };
   }, []);
+
+  async function handleQuickPost(e: React.FormEvent) {
+    e.preventDefault();
+    if (quickPosting) return;
+    setQuickPosting(true);
+    try {
+      const created = await createJob({
+        title: quickTitle,
+        organization: '',
+        category_slug: DEFAULT_CATEGORIES[0].slug,
+        sector: 'Private',
+        is_it: false,
+        experience_level: 'Freshers',
+        job_type: 'Full Time',
+        location: 'All India',
+        overview: '',
+        description: '',
+        qualification: 'Any Graduate',
+        eligible_degrees: '',
+        age_limit: '',
+        experience: 'Freshers',
+        salary: '',
+        vacancies: '',
+        application_fee: '',
+        selection_process: '',
+        required_documents: '',
+        how_to_apply: '',
+        start_date: getTodayIST(),
+        last_date: getDefaultDeadlinePlus15(),
+        official_notification_url: '',
+        official_apply_url: quickApplyUrl,
+        additional_info: '',
+        notification_pdf_url: '',
+        thumbnail_url: '',
+        is_featured: false,
+        status: 'published',
+      });
+      setJobs((prev) => [created, ...prev]);
+      setQuickTitle('');
+      setQuickApplyUrl('');
+      showToast('Job published live!', {
+        description: `${created.title} is now visible on the main page.`,
+      });
+    } catch (err) {
+      showToast('Could not publish job', {
+        description: err instanceof Error ? err.message : 'Check Job Name and Apply URL.',
+        variant: 'error',
+      });
+    } finally {
+      setQuickPosting(false);
+    }
+  }
 
   const stats = useMemo(() => {
     const published = jobs.filter((j) => j.status === 'published');
@@ -136,6 +202,62 @@ export function AdminDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* Instant 2-Field Job Upload */}
+      <form
+        onSubmit={handleQuickPost}
+        className="rounded-2xl border border-royal-200 bg-gradient-to-r from-white via-royal-50/40 to-emerald-50/40 p-5 shadow-card"
+      >
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-extrabold text-navy-900">
+              Instant Post Job (Job Name + Apply Link)
+            </h2>
+            <p className="text-xs text-slate-600">
+              Enter just the Job Name and Official Link to publish immediately onto the homepage.
+            </p>
+          </div>
+          <Link to="/admin/jobs/new" className="text-xs font-bold text-royal-600 hover:underline">
+            Need more options? &rarr;
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+          <div className="sm:col-span-5">
+            <label className="mb-1 block text-xs font-bold text-slate-600">Job Name *</label>
+            <input
+              type="text"
+              required
+              minLength={3}
+              value={quickTitle}
+              onChange={(e) => setQuickTitle(e.target.value)}
+              placeholder="e.g. Wipro Associate Hiring 2026"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-navy-900 focus:border-royal-500 focus:outline-none"
+            />
+          </div>
+          <div className="sm:col-span-5">
+            <label className="mb-1 block text-xs font-bold text-slate-600">Apply Link *</label>
+            <input
+              type="url"
+              required
+              value={quickApplyUrl}
+              onChange={(e) => setQuickApplyUrl(e.target.value)}
+              placeholder="https://official-apply-link.com"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-navy-900 focus:border-royal-500 focus:outline-none"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <button
+              type="submit"
+              disabled={quickPosting}
+              className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-royal-600 px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-royal-700 disabled:opacity-60"
+            >
+              <Send className="h-4 w-4" />
+              {quickPosting ? 'Posting...' : 'Post Job'}
+            </button>
+          </div>
+        </div>
+      </form>
 
       {/* 7 KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">

@@ -248,6 +248,7 @@ import {
   deleteJob,
   duplicateJob,
   extendJobDeadline,
+  fetchHomepageData,
   fetchJobBySlug,
   fetchPublicJobs,
   toggleJobFeatured,
@@ -414,5 +415,24 @@ describe('End-to-End Job Management, Apply Link Updates, Announcements & Analyti
     expect(analytics.totalPageViews).toBe(1);
     expect(analytics.totalApplyClicks).toBe(1);
     expect(analytics.totalShareClicks).toBe(1);
+  });
+
+  it('allows instant 2-field job upload and shows all published jobs on the homepage', async () => {
+    for (let i = 1; i <= 10; i += 1) {
+      const created = await createJob({
+        ...BASE_JOB_INPUT,
+        title: `Quick Job ${i}`,
+        organization: '',
+        description: '',
+        location: '',
+        qualification: '',
+        official_apply_url: `https://example.com/apply-${i}`,
+      });
+      expect(created.organization).toBe('Official Recruitment');
+      expect(created.description.length).toBeGreaterThanOrEqual(10);
+    }
+
+    const home = await fetchHomepageData();
+    expect(home.latestJobs).toHaveLength(10);
   });
 });

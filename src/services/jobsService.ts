@@ -214,7 +214,7 @@ export async function fetchHomepageData(): Promise<{
       .eq('status', 'published')
       .or(`last_date.is.null,last_date.gte.${today}`)
       .order('published_at', { ascending: false })
-      .limit(8),
+      .limit(200),
     supabase
       .from('jobs')
       .select('*')
@@ -341,9 +341,15 @@ function normalizeJobPayload(
   parsed: ReturnType<typeof jobFormSchema.parse>,
   categoryInfo: { id: string | null; name: string }
 ) {
+  const safeOrganization = parsed.organization.trim() || 'Official Recruitment';
+  const safeDescription =
+    parsed.description.trim().length >= 10
+      ? parsed.description.trim()
+      : `Official job notification for ${parsed.title}. Click Apply Now to visit the official application portal.`;
+
   return {
     title: parsed.title,
-    organization: parsed.organization,
+    organization: safeOrganization,
     category_id: categoryInfo.id,
     category_name: categoryInfo.name,
     category_slug: parsed.category_slug,
@@ -351,10 +357,10 @@ function normalizeJobPayload(
     is_it: parsed.is_it,
     experience_level: parsed.experience_level,
     job_type: parsed.job_type,
-    location: parsed.location,
+    location: parsed.location || 'All India',
     overview: parsed.overview || null,
-    description: parsed.description,
-    qualification: parsed.qualification,
+    description: safeDescription,
+    qualification: parsed.qualification || 'Any Graduate',
     eligible_degrees: parsed.eligible_degrees || null,
     age_limit: parsed.age_limit || null,
     experience: parsed.experience || 'Freshers',
