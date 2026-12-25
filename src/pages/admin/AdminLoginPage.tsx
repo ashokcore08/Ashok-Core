@@ -92,7 +92,7 @@ export function AdminLoginPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            <form onSubmit={handleSubmit} autoComplete="off" className="mt-5 space-y-4">
               <div>
                 <label
                   htmlFor="admin-email"
@@ -104,12 +104,13 @@ export function AdminLoginPage() {
                   <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     id="admin-email"
+                    name="admin_email_input"
                     type="email"
-                    autoComplete="email"
+                    autoComplete="off"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@ashokcorejobupdates.com"
+                    placeholder="Enter administrator email"
                     className="h-12 w-full rounded-xl border border-slate-200 bg-surface-50 pl-10 pr-4 text-sm text-navy-900 focus:border-royal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal-500/20"
                   />
                 </div>
@@ -126,8 +127,9 @@ export function AdminLoginPage() {
                   <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     id="admin-password"
+                    name="admin_password_input"
                     type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
+                    autoComplete="new-password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
