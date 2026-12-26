@@ -24,20 +24,16 @@ import { fetchAdminAnalytics, type AdminAnalyticsSummary } from '@/services/anal
 import { createJob, fetchAdminJobs } from '@/services/jobsService';
 import type { Job } from '@/types/database';
 
-function getDefaultDeadlinePlus15(): string {
-  const [y, m, d] = getTodayIST().split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d + 15)).toISOString().slice(0, 10);
-}
-
 export function AdminDashboardPage() {
   const { showToast } = useToast();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [analytics, setAnalytics] = useState<AdminAnalyticsSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Instant 2-field quick upload on Dashboard
+  // Instant quick upload on Dashboard (Job Name + Apply Link + Deadline Date)
   const [quickTitle, setQuickTitle] = useState('');
   const [quickApplyUrl, setQuickApplyUrl] = useState('');
+  const [quickLastDate, setQuickLastDate] = useState('');
   const [quickPosting, setQuickPosting] = useState(false);
 
   useEffect(() => {
@@ -86,7 +82,7 @@ export function AdminDashboardPage() {
         required_documents: '',
         how_to_apply: '',
         start_date: getTodayIST(),
-        last_date: getDefaultDeadlinePlus15(),
+        last_date: quickLastDate,
         official_notification_url: '',
         official_apply_url: quickApplyUrl,
         additional_info: '',
@@ -98,6 +94,7 @@ export function AdminDashboardPage() {
       setJobs((prev) => [created, ...prev]);
       setQuickTitle('');
       setQuickApplyUrl('');
+      setQuickLastDate('');
       showToast('Job published live!', {
         description: `${created.title} is now visible on the main page.`,
       });
@@ -203,7 +200,7 @@ export function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Instant 2-Field Job Upload */}
+      {/* Instant Job Upload (Job Name + Apply Link + Deadline) */}
       <form
         onSubmit={handleQuickPost}
         className="rounded-2xl border border-royal-200 bg-gradient-to-r from-white via-royal-50/40 to-emerald-50/40 p-5 shadow-card"
@@ -211,19 +208,19 @@ export function AdminDashboardPage() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-extrabold text-navy-900">
-              Instant Post Job (Job Name + Apply Link)
+              Instant Post Job (Job Name + Apply Link + Deadline)
             </h2>
             <p className="text-xs text-slate-600">
-              Enter just the Job Name and Official Link to publish immediately onto the homepage.
+              Enter Job Name, Official Apply Link, and Last Date to publish directly to the homepage.
             </p>
           </div>
           <Link to="/admin/jobs/new" className="text-xs font-bold text-royal-600 hover:underline">
-            Need more options? &rarr;
+            Choose category / more options &rarr;
           </Link>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
-          <div className="sm:col-span-5">
+          <div className="sm:col-span-4">
             <label className="mb-1 block text-xs font-bold text-slate-600">Job Name *</label>
             <input
               type="text"
@@ -235,7 +232,7 @@ export function AdminDashboardPage() {
               className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-navy-900 focus:border-royal-500 focus:outline-none"
             />
           </div>
-          <div className="sm:col-span-5">
+          <div className="sm:col-span-4">
             <label className="mb-1 block text-xs font-bold text-slate-600">Apply Link *</label>
             <input
               type="url"
@@ -244,6 +241,16 @@ export function AdminDashboardPage() {
               onChange={(e) => setQuickApplyUrl(e.target.value)}
               placeholder="https://official-apply-link.com"
               className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-navy-900 focus:border-royal-500 focus:outline-none"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-bold text-slate-600">Deadline Date *</label>
+            <input
+              type="date"
+              required
+              value={quickLastDate}
+              onChange={(e) => setQuickLastDate(e.target.value)}
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-navy-900 focus:border-royal-500 focus:outline-none"
             />
           </div>
           <div className="sm:col-span-2">

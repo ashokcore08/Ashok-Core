@@ -40,7 +40,7 @@ const getInitialForm = (): JobFormInput => ({
   required_documents: '',
   how_to_apply: '',
   start_date: getTodayIST(),
-  last_date: getDatePlusDays(15),
+  last_date: '',
   official_notification_url: '',
   official_apply_url: '',
   additional_info: '',
@@ -245,9 +245,10 @@ export function AdminJobFormPage() {
             </div>
 
             <div>
-              <label className={labelClass}>Last Date to Apply (Deadline)</label>
+              <label className={labelClass}>Last Date to Apply (Deadline) *</label>
               <input
                 type="date"
+                required
                 value={form.last_date}
                 onChange={(e) => setField('last_date', e.target.value)}
                 className={inputClass}

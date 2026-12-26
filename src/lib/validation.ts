@@ -43,7 +43,7 @@ export const jobFormSchema = z.object({
   required_documents: z.string().trim().max(1200),
   how_to_apply: z.string().trim().max(2000),
   start_date: z.string().trim(),
-  last_date: z.string().trim(),
+  last_date: z.string().trim().min(1, 'Application deadline date is required'),
   official_notification_url: optionalHttpUrl,
   official_apply_url: optionalHttpUrl,
   additional_info: z.string().trim().max(2500),

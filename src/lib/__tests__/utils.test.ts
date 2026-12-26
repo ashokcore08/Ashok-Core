@@ -89,9 +89,18 @@ describe('ASHOKCORE JOB UPDATES - Core Utilities & Security Validation', () => {
       location: '',
       qualification: '',
       vacancies: '',
-      last_date: '',
+      last_date: '2026-12-30',
     });
     expect(minimalQuickUploadJob.success).toBe(true);
+
+    const missingDeadlineJob = jobFormSchema.safeParse({
+      ...(validJob.success ? validJob.data : {}),
+      organization: '',
+      description: '',
+      vacancies: '',
+      last_date: '',
+    });
+    expect(missingDeadlineJob.success).toBe(false);
 
     const validAnn = announcementFormSchema.safeParse({
       title: 'SSC CGL Tier-1 Admit Card Out',
