@@ -245,10 +245,9 @@ export function AdminJobFormPage() {
             </div>
 
             <div>
-              <label className={labelClass}>Last Date to Apply (Deadline) *</label>
+              <label className={labelClass}>Last Date to Apply (Deadline)</label>
               <input
                 type="date"
-                required
                 value={form.last_date}
                 onChange={(e) => setField('last_date', e.target.value)}
                 className={inputClass}

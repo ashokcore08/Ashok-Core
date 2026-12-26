@@ -244,10 +244,9 @@ export function AdminDashboardPage() {
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-slate-600">Deadline Date *</label>
+            <label className="mb-1 block text-xs font-bold text-slate-600">Deadline Date</label>
             <input
               type="date"
-              required
               value={quickLastDate}
               onChange={(e) => setQuickLastDate(e.target.value)}
               className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-navy-900 focus:border-royal-500 focus:outline-none"
