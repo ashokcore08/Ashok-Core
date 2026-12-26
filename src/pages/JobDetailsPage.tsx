@@ -422,9 +422,11 @@ export function JobDetailsPage() {
                   </div>
                 )}
                 <div className="flex items-center justify-between">
-                  <dt className="text-slate-500">Last Date</dt>
+                  <dt className="text-slate-500">
+                    {job.last_date ? 'Last Date' : 'Application Status'}
+                  </dt>
                   <dd className={`font-extrabold ${expired ? 'text-red-600' : 'text-emerald-700'}`}>
-                    {formatDateDisplay(job.last_date)}
+                    {job.last_date ? formatDateDisplay(job.last_date) : 'Open / Ongoing'}
                   </dd>
                 </div>
               </dl>

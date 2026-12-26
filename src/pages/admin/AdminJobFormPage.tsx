@@ -245,7 +245,7 @@ export function AdminJobFormPage() {
             </div>
 
             <div>
-              <label className={labelClass}>Last Date to Apply (Deadline)</label>
+              <label className={labelClass}>Last Date to Apply (Optional)</label>
               <input
                 type="date"
                 value={form.last_date}
@@ -263,6 +263,15 @@ export function AdminJobFormPage() {
                     +{days} Days
                   </button>
                 ))}
+                {form.last_date && (
+                  <button
+                    type="button"
+                    onClick={() => setField('last_date', '')}
+                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                  >
+                    No Deadline
+                  </button>
+                )}
               </div>
             </div>
           </div>

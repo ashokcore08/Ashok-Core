@@ -204,13 +204,21 @@ export function JobCard({ job, index = 0 }: JobCardProps) {
       {/* Deadline + Actions */}
       <div className="mt-4 border-t border-slate-100 pt-3.5">
         <div className="mb-3 flex items-center justify-between text-xs">
-          <span className="text-slate-500">Last Date to Apply</span>
+          <span className="text-slate-500">
+            {job.last_date ? 'Last Date to Apply' : 'Application Status'}
+          </span>
           <span
             className={`font-bold ${
-              expired ? 'text-red-600' : urgent ? 'text-amber-700' : 'text-navy-900'
+              !job.last_date
+                ? 'text-emerald-700'
+                : expired
+                ? 'text-red-600'
+                : urgent
+                ? 'text-amber-700'
+                : 'text-navy-900'
             }`}
           >
-            {formatDateDisplay(job.last_date)}
+            {job.last_date ? formatDateDisplay(job.last_date) : 'Open / Ongoing'}
           </span>
         </div>
 
